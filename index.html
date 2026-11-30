@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAFEROUTE CYBERSHIELD — Bản Đồ Cảnh Báo Ngập Lụt, Sạt Lở &amp; Điều Hướng An Toàn</title>
+  <meta name="description" content="Nền tảng bản đồ cảnh báo ngập lụt, sạt lở và điều hướng lộ trình an toàn thông minh trong mùa mưa bão tại TP. Quy Nhơn." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+
+    <!-- ==================== MOBILE TOP BAR (VISIBLE <= 900px) ==================== -->
+    <header class="mobile-topbar">
+      <button type="button" class="btn-mobile-menu" id="btnMobileMenuOpen" aria-label="Mở menu điều hướng">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="22" height="22"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="mobile-brand" id="mobileBrandBtn">
+        <img src="assets/logo.png" alt="Logo SafeRoute CyberShield" class="brand-logo-img sm" />
+        <div class="brand-text">
+          <span class="brand-name">SAFEROUTE <span class="accent-teal">CYBERSHIELD</span></span>
+        </div>
+      </div>
+      <span class="mobile-live-pill"><span class="pulse-dot"></span>LIVE</span>
+    </header>
+
+    <!-- Backdrop for Mobile Sidebar Drawer -->
+    <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
+
+    <!-- ==================== LEFT SIDEBAR NAVIGATION ==================== -->
+    <aside class="nav-sidebar" id="navSidebar" aria-label="Thanh điều hướng chính">
+      <!-- Brand Header with Official Logo -->
+      <div class="sidebar-brand-row">
+        <div class="brand" id="brandLogo" role="button" tabindex="0" title="Về Bản đồ & Lộ trình An toàn">
+          <div class="brand-logo-frame">
+            <img src="assets/logo.png" alt="Logo SafeRoute CyberShield" class="brand-logo-img" />
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">SAFEROUTE <span class="accent-teal">CYBERSHIELD</span></span>
+            <span class="brand-sub">TP. Quy Nhơn · Mùa mưa bão</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-sidebar-toggle" id="btnSidebarCollapse" title="Thu gọn / Mở rộng thanh điều hướng" aria-label="Thu gọn hoặc mở rộng menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+      </div>
+
+      <!-- 3 Quick-Switch Navigation Sections (Mục 1 mặc định) -->
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">CHỨC NĂNG HỆ THỐNG</div>
+
+        <button type="button" class="nav-item active" data-section="map-routing" id="navMapRouting">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M12 1.586l-4 4v12.828l4-4V1.586zM3.707 3.293A1 1 0 002 4v10a1 1 0 00.293.707L6 18.414V5.586L3.707 3.293zM17.707 5.293L14 1.586v12.828l2.293 2.293A1 1 0 0018 16V6a1 1 0 00-.293-.707z" clip-rule="evenodd"/></svg>
+          </span>
+          <span class="nav-copy">
+            <strong>Bản đồ &amp; Lộ trình An toàn</strong>
+            <small>Cảnh báo 2 lớp &amp; Dẫn đường</small>
+          </span>
+          <span class="nav-badge live">LIVE</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="alerts" id="navAlerts">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+          </span>
+          <span class="nav-copy">
+            <strong>Cảnh báo &amp; Báo cáo</strong>
+            <small>Sự cố &amp; Gửi tin hiện trường</small>
+          </span>
+          <span class="nav-badge count" id="navAlertCount">10</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="overview" id="navOverview">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+          </span>
+          <span class="nav-copy">
+            <strong>Tổng quan &amp; Giải pháp</strong>
+            <small>Cảm biến sống &amp; 3 bước AI</small>
+          </span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer: Live Sensor Telemetry & Quick Report Action -->
+      <div class="sidebar-footer">
+        <div class="sensor-telemetry-box">
+          <div class="sensor-box-top">
+            <span class="pulse-dot teal"></span>
+            <span>Mạng cảm biến sống</span>
+          </div>
+          <div class="sensor-box-num">
+            <strong id="headerActiveSensors">1,284</strong> phương tiện online
+          </div>
+          <div class="sensor-box-sub">Quy Nhơn · Độ trễ &lt; 15s</div>
+        </div>
+
+        <button type="button" class="btn-sidebar-report" id="btnSidebarQuickReport">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="17" height="17"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"/></svg>
+          <span>Báo cáo sự cố ngay</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== RIGHT MAIN WORKSPACE ==================== -->
+    <main class="workspace-main">
+
+      <!-- ========================================================== -->
+      <!-- MỤC 1 (MẶC ĐỊNH) & MỤC 2: SHARED INTERACTIVE MAP WORKSPACE -->
+      <!-- ========================================================== -->
+      <section id="view-workspace" class="workspace-view workspace-split active" data-mode="map-routing">
+
+        <!-- CONTEXTUAL TOOL DRAWER (Shown in Mục 2: Cảnh báo & Báo cáo) -->
+        <div class="tool-drawer" id="toolDrawer">
+          <div class="drawer-pane" id="pane-alerts">
+            <div class="drawer-head">
+              <div>
+                <h2>Cảnh báo &amp; Báo cáo Hiện trường</h2>
+                <p>Theo dõi sự cố mới nhất &amp; gửi báo cáo trực tiếp lên bản đồ Quy Nhơn</p>
+              </div>
+            </div>
+
+            <!-- Live Stats Strip -->
+            <div class="sidebar-stats">
+              <div class="stat-pill danger">
+                <span class="stat-num" id="statFloodCount">0</span>
+                <span class="stat-lbl">Điểm ngập</span>
+              </div>
+              <div class="stat-pill warning">
+                <span class="stat-num" id="statRoadCount">0</span>
+                <span class="stat-lbl">Hư hại / Sạt lở</span>
+              </div>
+              <div class="stat-pill teal">
+                <span class="stat-num" id="statVerifiedCount">0</span>
+                <span class="stat-lbl">Đã AI xác thực</span>
+              </div>
+            </div>
+
+            <!-- Direct Inline Field Report Form -->
+            <div class="panel-card direct-report-card">
+              <div class="panel-header">
+                <div class="panel-title">
+                  <svg viewBox="0 0 20 20" fill="currentColor" width="17" height="17" style="color:var(--orange)"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"/></svg>
+                  <h3>Gửi báo cáo sự cố trực tiếp</h3>
+                </div>
+                <button type="button" class="btn-toggle-form" id="btnToggleDirectForm">Thu gọn</button>
+              </div>
+
+              <form id="reportForm" class="direct-report-form">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="repType">Loại sự cố</label>
+                    <select id="repType" class="form-control" required>
+                      <option value="flood">🌊 Ngập nước (cm)</option>
+                      <option value="landslide">⛰️ Sạt lở đất / Đá</option>
+                      <option value="tree">🌳 Cây đổ chắn đường</option>
+                      <option value="pothole">🕳️ Ổ gà / Sụt lún</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="repLocationName">Tuyến đường / Khu vực</label>
+                    <input type="text" id="repLocationName" class="form-control" placeholder="VD: Đường Nguyễn Tất Thành" required />
+                  </div>
+                </div>
+
+                <!-- Dynamic Depth / Severity -->
+                <div class="form-group" id="repDepthGroup">
+                  <div class="label-between">
+                    <label for="repDepthRange">Mức độ ngập (cm)</label>
+                    <span class="depth-readout" id="repDepthReadout">45 cm — Nguy hiểm xe máy &amp; ô tô</span>
+                  </div>
+                  <input type="range" id="repDepthRange" min="10" max="110" step="5" value="45" class="range-slider" />
+                  <div class="range-ticks">
+                    <span>10cm</span>
+                    <span>30cm</span>
+                    <span>50cm</span>
+                    <span>80cm</span>
+                    <span>110cm</span>
+                  </div>
+                </div>
+
+                <div class="form-group hidden" id="repSeverityGroup">
+                  <label for="repSeveritySelect">Mức độ hư hại / cản trở</label>
+                  <select id="repSeveritySelect" class="form-control">
+                    <option value="medium">Trung bình — Lưu thông chậm</option>
+                    <option value="high" selected>Nghiêm trọng — Chắn phần lớn đường</option>
+                    <option value="critical">Đặc biệt nguy hiểm — Cấm lưu thông</option>
+                  </select>
+                </div>
+
+                <!-- Coordinates -->
+                <div class="form-group">
+                  <div class="label-between">
+                    <label>Tọa độ GPS</label>
+                    <button type="button" class="btn-pick-map" id="btnPickOnMap">📍 Chọn trên bản đồ</button>
+                  </div>
+                  <div class="form-row-2">
+                    <input type="number" step="0.0001" id="repLat" class="form-control mono" value="13.7675" required />
+                    <input type="number" step="0.0001" id="repLng" class="form-control mono" value="109.2268" required />
+                  </div>
+                  <div class="quick-coords">
+                    <span>Mẫu nhanh:</span>
+                    <button type="button" class="quick-coord-btn" data-lat="13.7675" data-lng="109.2268" data-name="Quảng trường Nguyễn Tất Thành">Nguyễn Tất Thành</button>
+                    <button type="button" class="quick-coord-btn" data-lat="13.7588" data-lng="109.2188" data-name="Đường An Dương Vương - ĐH Quy Nhơn">An Dương Vương</button>
+                    <button type="button" class="quick-coord-btn" data-lat="13.7885" data-lng="109.2120" data-name="Đường Hùng Vương (Khu vực Nhơn Bình)">Hùng Vương</button>
+                  </div>
+                </div>
+
+                <!-- Photo Upload / Sample Photo -->
+                <div class="form-group">
+                  <div class="label-between">
+                    <label for="repPhotoInput">Ảnh hiện trường</label>
+                    <button type="button" class="btn-sample-photo" id="btnUseSamplePhoto">✨ Dùng ảnh mẫu</button>
+                  </div>
+                  <div class="upload-zone" id="uploadZone">
+                    <input type="file" id="repPhotoInput" accept="image/*" hidden />
+                    <div class="upload-placeholder" id="uploadPlaceholder">
+                      <span>Nhấp để tải ảnh hoặc bấm <strong>"Dùng ảnh mẫu"</strong></span>
+                    </div>
+                    <div class="upload-preview hidden" id="uploadPreviewWrap">
+                      <img id="uploadPreviewImg" alt="Ảnh hiện trường xem trước" />
+                      <div class="preview-meta">
+                        <span id="uploadFileName">anh-hien-truong.jpg</span>
+                        <span class="ai-tag-ready">Sẵn sàng xác thực AI</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <input type="text" id="repNote" class="form-control" placeholder="Mô tả thêm (VD: Nước đang dâng nhanh...)" />
+                </div>
+
+                <!-- AI Verification Progress Overlay -->
+                <div class="ai-verify-box hidden" id="aiVerifyBox">
+                  <div class="ai-spinner"></div>
+                  <div class="ai-verify-text">
+                    <strong>AI đang kiểm chứng ảnh &amp; tọa độ GPS...</strong>
+                    <span>Đồng bộ bản đồ &amp; tính lại lộ trình an toàn</span>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn-submit-report full" id="btnSubmitReport">
+                  <span>Gửi &amp; Xác thực AI ngay</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- REALTIME ALERTS FEED -->
+            <div class="panel-card alerts-card">
+              <div class="panel-header">
+                <div class="panel-title">
+                  <span class="pulse-dot danger"></span>
+                  <h3>Sự cố hiện trường mới nhất</h3>
+                </div>
+                <div class="alert-filters">
+                  <button type="button" class="filter-chip active" data-filter="all">Tất cả</button>
+                  <button type="button" class="filter-chip" data-filter="flood">Ngập lụt</button>
+                  <button type="button" class="filter-chip" data-filter="road">Mặt đường</button>
+                </div>
+              </div>
+
+              <div class="alerts-list" id="alertsList">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN INTERACTIVE MAP CANVAS -->
+        <div class="map-stage">
+          <!-- Top Floating Layer Controls & Map Area Header -->
+          <div class="map-top-controls">
+            <div class="layer-toggle-group">
+              <span class="layer-group-label">Lớp dữ liệu:</span>
+              <label class="layer-toggle-pill active" id="toggleFloodLabel">
+                <input type="checkbox" id="chkFloodLayer" checked />
+                <span class="toggle-dot flood"></span>
+                <span>Lớp Bản đồ Ngập lụt</span>
+              </label>
+              <label class="layer-toggle-pill active" id="toggleRoadLabel">
+                <input type="checkbox" id="chkRoadLayer" checked />
+                <span class="toggle-dot road"></span>
+                <span>Lớp Chất lượng Mặt đường</span>
+              </label>
+              <label class="layer-toggle-pill" id="toggleSensorLabel">
+                <input type="checkbox" id="chkSensorLayer" />
+                <span class="toggle-dot sensor"></span>
+                <span>Cảm biến xe di động</span>
+              </label>
+            </div>
+
+            <div class="map-quick-tools">
+              <button type="button" class="btn-map-tool" id="btnResetMapView" title="Về toàn cảnh TP. Quy Nhơn">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
+                <span>Toàn cảnh</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Map Pick Banner (shown when picking coordinates for routing or reporting) -->
+          <div class="map-pick-banner hidden" id="mapPickBanner">
+            <span id="mapPickBannerText">📍 Nhấp vào một vị trí bất kỳ trên bản đồ</span>
+            <button type="button" id="btnCancelPickMap">Hủy</button>
+          </div>
+
+          <!-- FLOATING SAFE ROUTING PANEL (Shown in Mục 1: Bản đồ & Lộ trình An toàn) -->
+          <div class="floating-routing-panel" id="floatingRoutingPanel">
+            <div class="frp-header" id="frpHeader">
+              <div class="frp-title">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="17" height="17" class="accent-teal"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                <h3>Tìm lộ trình an toàn</h3>
+                <span class="badge-mini">AI Path</span>
+              </div>
+              <button type="button" class="btn-frp-collapse" id="btnToggleRoutingPanel" title="Thu gọn / Mở rộng bảng lộ trình" aria-label="Thu gọn hoặc mở rộng bảng tìm lộ trình">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+              </button>
+            </div>
+
+            <div class="frp-body" id="frpBody">
+              <datalist id="quyNhonPlaces"></datalist>
+
+              <div class="form-group">
+                <label for="inputOrigin">Điểm xuất phát (nhập địa chỉ hoặc chạm bản đồ)</label>
+                <div class="place-input-row">
+                  <input type="text" id="inputOrigin" list="quyNhonPlaces" class="form-control" placeholder="VD: Bến xe Quy Nhơn, Tây Sơn..." autocomplete="off" />
+                  <button type="button" class="btn-place-map" id="btnPickOriginMap" title="Chạm lên bản đồ để chọn điểm đi">📍</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="inputDestination">Điểm đến (nhập địa chỉ hoặc chạm bản đồ)</label>
+                <div class="place-input-row">
+                  <input type="text" id="inputDestination" list="quyNhonPlaces" class="form-control" placeholder="VD: Bệnh viện Đa khoa tỉnh Bình Định..." autocomplete="off" />
+                  <button type="button" class="btn-place-map" id="btnPickDestMap" title="Chạm lên bản đồ để chọn điểm đến">📍</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Loại phương tiện di chuyển</label>
+                <div class="vehicle-selector" id="vehicleSelector">
+                  <button type="button" class="vehicle-btn active" data-vehicle="motorbike">
+                    <span class="v-icon">🛵</span>
+                    <span class="v-name">Xe máy</span>
+                    <span class="v-limit">≤ 20cm</span>
+                  </button>
+                  <button type="button" class="vehicle-btn" data-vehicle="sedan">
+                    <span class="v-icon">🚗</span>
+                    <span class="v-name">Ô tô gầm thấp</span>
+                    <span class="v-limit">≤ 25cm</span>
+                  </button>
+                  <button type="button" class="vehicle-btn" data-vehicle="rescue">
+                    <span class="v-icon">🚑</span>
+                    <span class="v-name">Cứu thương / Cứu hộ</span>
+                    <span class="v-limit">≤ 50cm</span>
+                  </button>
+                </div>
+              </div>
+
+              <button type="button" class="btn-find-route" id="btnFindRoute">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+                <span>Phân tích &amp; Vẽ lộ trình an toàn</span>
+              </button>
+
+              <!-- Route Comparison Results -->
+              <div class="route-comparison" id="routeComparison">
+                <div class="route-card route-danger" id="shortestRouteCard">
+                  <div class="route-card-head">
+                    <span class="route-line-swatch red"></span>
+                    <strong>Tuyến ngắn nhất (Truyền thống)</strong>
+                    <span class="route-tag danger" id="shortestStatusTag">Cảnh báo đỏ</span>
+                  </div>
+                  <div class="route-metrics" id="shortestRouteMetrics"></div>
+                  <div class="route-reason" id="shortestRouteReason"></div>
+                </div>
+
+                <div class="route-card route-safe" id="safeRouteCard">
+                  <div class="route-card-head">
+                    <span class="route-line-swatch green"></span>
+                    <strong>Lộ trình an toàn SafeRoute</strong>
+                    <span class="route-tag safe" id="safeStatusTag">Thông thoáng</span>
+                  </div>
+                  <div class="route-metrics" id="safeRouteMetrics"></div>
+                  <div class="route-reason" id="safeRouteReason"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Leaflet Map Container -->
+          <div id="saferouteMap" class="leaflet-map-container" aria-label="Bản đồ cảnh báo ngập lụt và sạt lở TP. Quy Nhơn"></div>
+
+          <!-- Bottom Right Floating Legends -->
+          <div class="map-legends-dock">
+            <div class="legend-box" id="floodLegendBox">
+              <div class="legend-title">
+                <span>🌊 Thang đo Độ sâu Ngập lụt (cm)</span>
+              </div>
+              <div class="flood-scale-bar">
+                <div class="scale-seg s1" title="10–20cm"></div>
+                <div class="scale-seg s2" title="21–40cm"></div>
+                <div class="scale-seg s3" title="41–80cm"></div>
+                <div class="scale-seg s4" title="> 80cm"></div>
+              </div>
+              <div class="flood-scale-labels">
+                <span>10–20cm<br/><small>Cẩn trọng</small></span>
+                <span>21–40cm<br/><small>Chết máy gầm thấp</small></span>
+                <span>41–80cm<br/><small>Nguy hiểm</small></span>
+                <span>&gt;80cm<br/><small>Cấm đường</small></span>
+              </div>
+            </div>
+
+            <div class="legend-box" id="roadLegendBox">
+              <div class="legend-title">
+                <span>⚠️ Chất lượng Mặt đường &amp; Vật cản</span>
+              </div>
+              <div class="road-legend-items">
+                <div class="rl-item"><span class="rl-swatch pothole"></span> Ổ gà / Sụt lún</div>
+                <div class="rl-item"><span class="rl-swatch landslide"></span> Sạt lở đất</div>
+                <div class="rl-item"><span class="rl-swatch tree"></span> Cây đổ chắn đường</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================== -->
+      <!-- MỤC 3: TỔNG QUAN & GIỚI THIỆU GIẢI PHÁP                    -->
+      <!-- ========================================================== -->
+      <section id="view-overview" class="workspace-view">
+        <!-- HERO SECTION -->
+        <div class="hero-section">
+          <div class="hero-bg-grid"></div>
+          <div class="hero-glow hero-glow-1"></div>
+          <div class="hero-glow hero-glow-2"></div>
+
+          <div class="container hero-grid">
+            <div class="hero-content">
+              <div class="hero-eyebrow">
+                <span class="badge-storm">Cảnh báo Thời tiết Khắc nghiệt &amp; Mưa Bão</span>
+                <span class="eyebrow-tag">AI Sensor Fusion + Crowdsourcing</span>
+              </div>
+
+              <h1 class="hero-title">
+                <span class="title-top">SAFEROUTE CYBERSHIELD</span>
+                Đừng để lộ trình mùa bão trở thành <span class="text-gradient">cái bẫy ngập lụt &amp; sạt lở</span>
+              </h1>
+
+              <p class="hero-description">
+                Giải pháp bản đồ cảnh báo thời gian thực giúp người dân và lực lượng cứu hộ (xe cứu thương, cứu hỏa) tránh kẹt vào điểm ngập sâu, sạt lở đất, cây đổ hay mặt đường hư hại — mà <strong>không cần lắp đặt trạm cảm biến vật lý đắt đỏ</strong>.
+              </p>
+
+              <div class="hero-cta-row">
+                <button class="btn-primary-lg" id="btnHeroOpenMap" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                  <span>Mở Bản đồ &amp; Lộ trình An toàn</span>
+                  <svg class="arrow-icon" viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                </button>
+                <button class="btn-secondary-lg" id="btnHeroOpenAlerts" type="button">
+                  <span>Xem Cảnh báo &amp; Báo cáo</span>
+                </button>
+              </div>
+
+              <!-- Live Metrics Strip -->
+              <div class="hero-metrics">
+                <div class="metric-item">
+                  <span class="metric-value accent-teal">±2 cm</span>
+                  <span class="metric-label">Độ chính xác đo mức ngập</span>
+                </div>
+                <div class="metric-divider"></div>
+                <div class="metric-item">
+                  <span class="metric-value accent-amber">&lt; 15 giây</span>
+                  <span class="metric-label">Độ trễ cập nhật hiện trường</span>
+                </div>
+                <div class="metric-divider"></div>
+                <div class="metric-item">
+                  <span class="metric-value accent-cyan">0 VNĐ</span>
+                  <span class="metric-label">Chi phí cảm biến cố định</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hero Right Visual Card: Live Telemetry Simulation -->
+            <div class="hero-visual">
+              <div class="telemetry-card">
+                <div class="telemetry-header">
+                  <div class="telemetry-title-group">
+                    <span class="pulse-dot teal"></span>
+                    <span>MẠNG LƯỚI CẢM BIẾN SỐNG (LIVE STREAM)</span>
+                  </div>
+                  <span class="mono-tag">AI ENGINE v2.4</span>
+                </div>
+
+                <div class="problem-callout">
+                  <div class="callout-icon danger">!</div>
+                  <div>
+                    <strong>Vấn đề bản đồ truyền thống:</strong> Chỉ phát hiện kẹt xe sau 15–30 phút, không phân biệt được tắc đường thường với điểm ngập sâu 60cm, sạt lở hay cây đổ — khiến xe cứu thương &amp; người dân bị mắc kẹt nguy hiểm.
+                  </div>
+                </div>
+
+                <div class="sensor-modalities">
+                  <div class="modality-box">
+                    <div class="mod-icon teal">📷</div>
+                    <div class="mod-info">
+                      <strong>Camera hành trình xe công nghệ &amp; xe buýt</strong>
+                      <span>Phân tích mực nước qua bánh xe, dải phân cách &amp; vạch kẻ đường</span>
+                    </div>
+                    <span class="mod-badge">AI Vision</span>
+                  </div>
+
+                  <div class="modality-box">
+                    <div class="mod-icon cyan">🔊</div>
+                    <div class="mod-info">
+                      <strong>Phân tích âm thanh nước bắn</strong>
+                      <span>Nhận diện phổ âm tần số cao khi lốp xe lội qua vùng ngập nông/sâu</span>
+                    </div>
+                    <span class="mod-badge">Acoustic AI</span>
+                  </div>
+
+                  <div class="modality-box">
+                    <div class="mod-icon amber">📳</div>
+                    <div class="mod-info">
+                      <strong>Gia tốc kế &amp; Con quay hồi chuyển điện thoại</strong>
+                      <span>Chạy ngầm siêu tiết kiệm pin (&lt;2%/ngày), phát hiện ổ gà, sụt lún mặt đường</span>
+                    </div>
+                    <span class="mod-badge">Motion</span>
+                  </div>
+
+                  <div class="modality-box">
+                    <div class="mod-icon orange">📸</div>
+                    <div class="mod-info">
+                      <strong>Cộng đồng gửi ảnh (Crowdsourcing)</strong>
+                      <span>Chụp ảnh kèm GPS &amp; timestamp — AI kiểm chứng tức thì chống tin giả</span>
+                    </div>
+                    <span class="mod-badge">Verified</span>
+                  </div>
+                </div>
+
+                <div class="telemetry-footer">
+                  <div class="mini-bar-group">
+                    <span class="mini-label">Đang hoạt động: <strong>842</strong> Smartphone · <strong>318</strong> Xe công nghệ · <strong>124</strong> Xe buýt</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-STEP WORKFLOW SECTION -->
+        <section id="workflow-section" class="section-block">
+          <div class="container">
+            <div class="section-header">
+              <span class="section-kicker">KIẾN TRÚC CÔNG NGHỆ CỐT LÕI</span>
+              <h2>Cơ chế hoạt động 3 bước khép kín</h2>
+              <p>Biến hàng nghìn phương tiện lưu thông hàng ngày thành hệ thống cảnh báo thiên tai đô thị thông minh, tự động đo độ sâu từng centimet mà không cần thao tác tay.</p>
+            </div>
+
+            <div class="workflow-steps">
+              <article class="step-card">
+                <div class="step-number">01</div>
+                <div class="step-icon-wrap teal">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="28" height="28"><path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.14 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/></svg>
+                </div>
+                <h3>Thu thập Đa cảm biến từ Phương tiện &amp; Cộng đồng</h3>
+                <p>Ứng dụng chạy ngầm tiết kiệm pin trên điện thoại người dân kết hợp camera hành trình xe công nghệ và xe buýt tuyến cố định:</p>
+                <ul class="step-list">
+                  <li><strong>Hình ảnh:</strong> Camera ghi nhận đường mép nước, cây đổ, sạt lở.</li>
+                  <li><strong>Âm thanh:</strong> Micro phân tích tiếng nước bắn gầm xe theo vận tốc.</li>
+                  <li><strong>Gia tốc kế:</strong> Phát hiện rung chấn bất thường do ổ gà, sụt lún.</li>
+                  <li><strong>Crowdsourcing:</strong> Người dân chụp ảnh hiện trường kèm tọa độ &amp; thời gian thực.</li>
+                </ul>
+              </article>
+
+              <div class="workflow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </div>
+
+              <article class="step-card">
+                <div class="step-number">02</div>
+                <div class="step-icon-wrap amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="28" height="28"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                </div>
+                <h3>AI Kiểm chứng &amp; Chuẩn hóa Thời gian thực</h3>
+                <p>Dữ liệu đa nguồn được hợp nhất (Sensor Fusion) và kiểm chứng chéo trong vòng vài giây:</p>
+                <ul class="step-list">
+                  <li><strong>Đo ngập từng centimet:</strong> Đối chiếu tỷ lệ ngập bánh xe với âm thanh nước bắn để suy ra độ sâu (10cm – &gt;80cm).</li>
+                  <li><strong>Kiểm duyệt ảnh cộng đồng:</strong> AI phát hiện ảnh cũ/cắt ghép, xác thực tọa độ GPS &amp; gắn nhãn <em>"Đã AI xác thực"</em>.</li>
+                  <li><strong>Chuẩn hóa chuỗi thời gian:</strong> Tự động cập nhật mức nước tăng/rút theo từng phút.</li>
+                </ul>
+              </article>
+
+              <div class="workflow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </div>
+
+              <article class="step-card">
+                <div class="step-number">03</div>
+                <div class="step-icon-wrap cyan">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="28" height="28"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                </div>
+                <h3>Cảnh báo 2 Lớp Bản đồ &amp; Điều hướng An toàn</h3>
+                <p>Hiển thị trực quan tình trạng giao thông mùa bão và dẫn đường thông minh theo từng loại phương tiện:</p>
+                <ul class="step-list">
+                  <li><strong>Lớp Ngập lụt:</strong> Dải màu chuyển sắc theo độ sâu từ 10cm đến &gt;80cm.</li>
+                  <li><strong>Lớp Mặt đường:</strong> Cảnh báo ổ gà, sụt lún, sạt lở đất, cây đổ.</li>
+                  <li><strong>Safe Routing:</strong> Né điểm ngập vượt ngưỡng gầm xe; ưu tiên tuyến thông thoáng cho <em>Xe máy, Ô tô gầm thấp &amp; Xe cứu hộ</em>.</li>
+                </ul>
+              </article>
+            </div>
+
+            <!-- Bottom CTA Banner -->
+            <div class="landing-cta-banner">
+              <div>
+                <h3>Trải nghiệm ngay Nền tảng Bản đồ &amp; Điều hướng Thực tế tại TP. Quy Nhơn</h3>
+                <p>Bật/tắt 2 lớp bản đồ ngập lụt &amp; chất lượng mặt đường, tìm lộ trình an toàn cho xe cứu thương hoặc gửi báo cáo sự cố hiện trường trực tiếp.</p>
+              </div>
+              <button class="btn-primary-lg" id="btnBottomOpenMap" type="button">
+                <span>Quay lại Bản đồ &amp; Lộ trình</span>
+                <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Scripts: Leaflet + Modular App Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="js/data.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
