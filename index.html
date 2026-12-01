@@ -2,9 +2,9 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SAFEROUTE CYBERSHIELD — Bản Đồ Cảnh Báo Ngập Lụt, Sạt Lở &amp; Điều Hướng An Toàn</title>
-  <meta name="description" content="Nền tảng bản đồ cảnh báo ngập lụt, sạt lở và điều hướng lộ trình an toàn thông minh trong mùa mưa bão tại TP. Quy Nhơn." />
+  <meta name="description" content="Nền tảng bản đồ cảnh báo ngập úng đô thị, sạt lở và điều hướng lộ trình an toàn thông minh tại TP. Quy Nhơn." />
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,16 +23,29 @@
     <!-- ==================== MOBILE TOP BAR (VISIBLE <= 900px) ==================== -->
     <header class="mobile-topbar">
       <button type="button" class="btn-mobile-menu" id="btnMobileMenuOpen" aria-label="Mở menu điều hướng">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="22" height="22"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
       <div class="mobile-brand" id="mobileBrandBtn">
         <img src="assets/logo.png" alt="Logo SafeRoute CyberShield" class="brand-logo-img sm" />
-        <div class="brand-text">
-          <span class="brand-name">SAFEROUTE <span class="accent-teal">CYBERSHIELD</span></span>
-        </div>
+        <span class="brand-name">SAFEROUTE</span>
       </div>
-      <span class="mobile-live-pill"><span class="pulse-dot"></span>LIVE</span>
+      <div class="mobile-top-actions">
+        <button type="button" class="btn-mob-pill" id="btnMobFamily" title="Theo dõi Gia đình">👨‍👩‍👧</button>
+        <button type="button" class="btn-mob-pill" id="btnMobVoice" title="Giọng nói & Chạy nền">🔊</button>
+        <button type="button" class="btn-mob-auth" id="btnMobAuth">Đăng nhập</button>
+      </div>
     </header>
+
+    <!-- MOBILE QUICK ORIGIN / DESTINATION BAR (VISIBLE <= 900px ON MAP MODE) -->
+    <div class="mobile-route-bar" id="mobileRouteBar">
+      <div class="mob-inputs-pair">
+        <input type="text" id="mobInputOrigin" list="quyNhonPlaces" class="mob-route-input" placeholder="Điểm đi..." autocomplete="off" />
+        <span class="mob-arrow">→</span>
+        <input type="text" id="mobInputDestination" list="quyNhonPlaces" class="mob-route-input" placeholder="Điểm đến..." autocomplete="off" />
+      </div>
+      <button type="button" class="btn-mob-go" id="btnMobFindRoute">Tìm</button>
+      <button type="button" class="btn-mob-sheet" id="btnMobTogglePanel" title="Ẩn/Hiện bảng điều khiển">Bảng</button>
+    </div>
 
     <!-- Backdrop for Mobile Sidebar Drawer -->
     <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
@@ -88,7 +101,7 @@
           </span>
           <span class="nav-copy">
             <strong>Tổng quan &amp; Giải pháp</strong>
-            <small>Cảm biến sống &amp; 3 bước AI</small>
+            <small>Cảm biến sống, AI &amp; B2B</small>
           </span>
         </button>
       </nav>
@@ -135,7 +148,7 @@
             <div class="sidebar-stats">
               <div class="stat-pill danger">
                 <span class="stat-num" id="statFloodCount">0</span>
-                <span class="stat-lbl">Điểm ngập</span>
+                <span class="stat-lbl">Rốn ngập</span>
               </div>
               <div class="stat-pill warning">
                 <span class="stat-num" id="statRoadCount">0</span>
@@ -162,7 +175,7 @@
                   <div class="form-group">
                     <label for="repType">Loại sự cố</label>
                     <select id="repType" class="form-control" required>
-                      <option value="flood">🌊 Ngập nước (cm)</option>
+                      <option value="flood">🌊 Ngập úng nội đô (cm)</option>
                       <option value="landslide">⛰️ Sạt lở đất / Đá</option>
                       <option value="tree">🌳 Cây đổ chắn đường</option>
                       <option value="pothole">🕳️ Ổ gà / Sụt lún</option>
@@ -175,16 +188,15 @@
                   </div>
                 </div>
 
-                <!-- Dynamic Depth / Severity -->
                 <div class="form-group" id="repDepthGroup">
                   <div class="label-between">
                     <label for="repDepthRange">Mức độ ngập (cm)</label>
-                    <span class="depth-readout" id="repDepthReadout">45 cm — Nguy hiểm xe máy &amp; ô tô</span>
+                    <span class="depth-readout" id="repDepthReadout">45 cm — Ngập vừa (25–50cm)</span>
                   </div>
                   <input type="range" id="repDepthRange" min="10" max="110" step="5" value="45" class="range-slider" />
                   <div class="range-ticks">
                     <span>10cm</span>
-                    <span>30cm</span>
+                    <span>25cm</span>
                     <span>50cm</span>
                     <span>80cm</span>
                     <span>110cm</span>
@@ -200,25 +212,23 @@
                   </select>
                 </div>
 
-                <!-- Coordinates -->
                 <div class="form-group">
                   <div class="label-between">
-                    <label>Tọa độ GPS</label>
+                    <label>Tọa độ GPS (Đất liền Quy Nhơn)</label>
                     <button type="button" class="btn-pick-map" id="btnPickOnMap">📍 Chọn trên bản đồ</button>
                   </div>
                   <div class="form-row-2">
-                    <input type="number" step="0.0001" id="repLat" class="form-control mono" value="13.7675" required />
-                    <input type="number" step="0.0001" id="repLng" class="form-control mono" value="109.2268" required />
+                    <input type="number" step="0.0001" id="repLat" class="form-control mono" value="13.7678" required />
+                    <input type="number" step="0.0001" id="repLng" class="form-control mono" value="109.2223" required />
                   </div>
                   <div class="quick-coords">
                     <span>Mẫu nhanh:</span>
-                    <button type="button" class="quick-coord-btn" data-lat="13.7675" data-lng="109.2268" data-name="Quảng trường Nguyễn Tất Thành">Nguyễn Tất Thành</button>
-                    <button type="button" class="quick-coord-btn" data-lat="13.7588" data-lng="109.2188" data-name="Đường An Dương Vương - ĐH Quy Nhơn">An Dương Vương</button>
-                    <button type="button" class="quick-coord-btn" data-lat="13.7885" data-lng="109.2120" data-name="Đường Hùng Vương (Khu vực Nhơn Bình)">Hùng Vương</button>
+                    <button type="button" class="quick-coord-btn" data-lat="13.7678" data-lng="109.2223" data-name="Đường Nguyễn Tất Thành">Nguyễn Tất Thành</button>
+                    <button type="button" class="quick-coord-btn" data-lat="13.7588" data-lng="109.2181" data-name="Đường An Dương Vương - ĐH Quy Nhơn">An Dương Vương</button>
+                    <button type="button" class="quick-coord-btn" data-lat="13.7885" data-lng="109.1945" data-name="Đường Hùng Vương (Nhơn Bình)">Hùng Vương</button>
                   </div>
                 </div>
 
-                <!-- Photo Upload / Sample Photo -->
                 <div class="form-group">
                   <div class="label-between">
                     <label for="repPhotoInput">Ảnh hiện trường</label>
@@ -240,10 +250,9 @@
                 </div>
 
                 <div class="form-group">
-                  <input type="text" id="repNote" class="form-control" placeholder="Mô tả thêm (VD: Nước đang dâng nhanh...)" />
+                  <input type="text" id="repNote" class="form-control" placeholder="Mô tả thêm (VD: Nước thoát chậm do mưa lớn...)" />
                 </div>
 
-                <!-- AI Verification Progress Overlay -->
                 <div class="ai-verify-box hidden" id="aiVerifyBox">
                   <div class="ai-spinner"></div>
                   <div class="ai-verify-text">
@@ -267,7 +276,7 @@
                 </div>
                 <div class="alert-filters">
                   <button type="button" class="filter-chip active" data-filter="all">Tất cả</button>
-                  <button type="button" class="filter-chip" data-filter="flood">Ngập lụt</button>
+                  <button type="button" class="filter-chip" data-filter="flood">Ngập úng</button>
                   <button type="button" class="filter-chip" data-filter="road">Mặt đường</button>
                 </div>
               </div>
@@ -281,33 +290,47 @@
 
         <!-- MAIN INTERACTIVE MAP CANVAS -->
         <div class="map-stage">
-          <!-- Top Floating Layer Controls & Map Area Header -->
+          <!-- Top Floating Layer Controls & Product Action Pills -->
           <div class="map-top-controls">
             <div class="layer-toggle-group">
-              <span class="layer-group-label">Lớp dữ liệu:</span>
+              <span class="layer-group-label">Lớp:</span>
               <label class="layer-toggle-pill active" id="toggleFloodLabel">
                 <input type="checkbox" id="chkFloodLayer" checked />
                 <span class="toggle-dot flood"></span>
-                <span>Lớp Bản đồ Ngập lụt</span>
+                <span>Bản đồ Ngập lụt</span>
               </label>
               <label class="layer-toggle-pill active" id="toggleRoadLabel">
                 <input type="checkbox" id="chkRoadLayer" checked />
                 <span class="toggle-dot road"></span>
-                <span>Lớp Chất lượng Mặt đường</span>
+                <span>Chất lượng Mặt đường</span>
               </label>
               <label class="layer-toggle-pill" id="toggleSensorLabel">
                 <input type="checkbox" id="chkSensorLayer" />
                 <span class="toggle-dot sensor"></span>
-                <span>Cảm biến xe di động</span>
+                <span>Cảm biến xe</span>
               </label>
-            </div>
-
-            <div class="map-quick-tools">
-              <button type="button" class="btn-map-tool" id="btnResetMapView" title="Về toàn cảnh TP. Quy Nhơn">
-                <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
-                <span>Toàn cảnh</span>
+              <button type="button" class="btn-map-tool compact" id="btnResetMapView" title="Về toàn cảnh TP. Quy Nhơn">
+                <span>⟳ Toàn cảnh</span>
               </button>
             </div>
+
+            <div class="map-product-actions">
+              <button type="button" class="btn-map-tool" id="btnToggleFamily" title="Theo dõi vị trí an toàn các thành viên gia đình">
+                <span>👨‍👩‍👧 Gia đình</span>
+              </button>
+              <button type="button" class="btn-map-tool" id="btnToggleVoice" title="Bật/tắt chỉ đường giọng nói tiếng Việt & chạy nền">
+                <span>🔊 Giọng nói &amp; Chạy nền</span>
+              </button>
+              <button type="button" class="btn-auth-pill" id="btnAuthModal">
+                <span>🔐 Đăng nhập / Đăng ký</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Guest Mode 4.5km Limit Reminder Pill -->
+          <div class="guest-limit-banner" id="guestBanner">
+            <span>🔒 <strong>Chế độ Khách (Bán kính 4.5 km):</strong> Đăng nhập miễn phí để mở khóa toàn TP. Quy Nhơn</span>
+            <button type="button" id="btnGuestUnlock">Mở khóa ngay</button>
           </div>
 
           <!-- Map Pick Banner (shown when picking coordinates for routing or reporting) -->
@@ -316,12 +339,26 @@
             <button type="button" id="btnCancelPickMap">Hủy</button>
           </div>
 
-          <!-- FLOATING SAFE ROUTING PANEL (Shown in Mục 1: Bản đồ & Lộ trình An toàn) -->
+          <!-- FAMILY SAFETY PANEL (Shown when "Gia đình" is active) -->
+          <div class="family-drawer hidden" id="familyPanel">
+            <div class="family-head">
+              <div>
+                <h4>👨‍👩‍👧 An toàn Hộ gia đình</h4>
+                <small>Giám sát vị trí &amp; vùng ngập gần người thân</small>
+              </div>
+              <button type="button" class="btn-close-sm" id="btnCloseFamily" aria-label="Đóng bảng gia đình">&times;</button>
+            </div>
+            <div class="family-list" id="familyList">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
+
+          <!-- FLOATING SAFE ROUTING + AI ASSISTANT PANEL (Mục 1) -->
           <div class="floating-routing-panel" id="floatingRoutingPanel">
             <div class="frp-header" id="frpHeader">
               <div class="frp-title">
                 <svg viewBox="0 0 20 20" fill="currentColor" width="17" height="17" class="accent-teal"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                <h3>Tìm lộ trình an toàn</h3>
+                <h3>Tìm lộ trình &amp; Trợ lý AI</h3>
                 <span class="badge-mini">AI Path</span>
               </div>
               <button type="button" class="btn-frp-collapse" id="btnToggleRoutingPanel" title="Thu gọn / Mở rộng bảng lộ trình" aria-label="Thu gọn hoặc mở rộng bảng tìm lộ trình">
@@ -332,18 +369,31 @@
             <div class="frp-body" id="frpBody">
               <datalist id="quyNhonPlaces"></datalist>
 
+              <!-- Smart AI Assistant Command Bar -->
+              <div class="ai-cmd-box">
+                <label for="aiCommandInput">✨ Trợ lý AI thông minh (gõ hoặc nói)</label>
+                <div class="ai-cmd-row">
+                  <input type="text" id="aiCommandInput" class="form-control" placeholder="VD: Xe máy từ Chợ Lớn đến Nguyễn Tất Thành..." />
+                  <button type="button" class="btn-ai-mic" id="btnAiMic" title="Nhập lệnh bằng giọng nói">🎤</button>
+                  <button type="button" class="btn-ai-send" id="btnAiSend" title="Phân tích lệnh AI">Chạy</button>
+                </div>
+                <button type="button" class="ai-sample-chip" id="btnAiSample">
+                  ⚡ Thử mẫu: "Tìm đường xe máy từ Chợ Lớn đến Nguyễn Tất Thành tránh ngập"
+                </button>
+              </div>
+
               <div class="form-group">
-                <label for="inputOrigin">Điểm xuất phát (nhập địa chỉ hoặc chạm bản đồ)</label>
+                <label for="inputOrigin">Điểm xuất phát (nhập địa chỉ hoặc chạm 📍)</label>
                 <div class="place-input-row">
-                  <input type="text" id="inputOrigin" list="quyNhonPlaces" class="form-control" placeholder="VD: Bến xe Quy Nhơn, Tây Sơn..." autocomplete="off" />
+                  <input type="text" id="inputOrigin" list="quyNhonPlaces" class="form-control" placeholder="VD: Chợ Lớn, Bến xe Quy Nhơn..." autocomplete="off" />
                   <button type="button" class="btn-place-map" id="btnPickOriginMap" title="Chạm lên bản đồ để chọn điểm đi">📍</button>
                 </div>
               </div>
 
               <div class="form-group">
-                <label for="inputDestination">Điểm đến (nhập địa chỉ hoặc chạm bản đồ)</label>
+                <label for="inputDestination">Điểm đến (nhập địa chỉ hoặc chạm 📍)</label>
                 <div class="place-input-row">
-                  <input type="text" id="inputDestination" list="quyNhonPlaces" class="form-control" placeholder="VD: Bệnh viện Đa khoa tỉnh Bình Định..." autocomplete="off" />
+                  <input type="text" id="inputDestination" list="quyNhonPlaces" class="form-control" placeholder="VD: Đường Nguyễn Tất Thành..." autocomplete="off" />
                   <button type="button" class="btn-place-map" id="btnPickDestMap" title="Chạm lên bản đồ để chọn điểm đến">📍</button>
                 </div>
               </div>
@@ -374,6 +424,11 @@
                 <span>Phân tích &amp; Vẽ lộ trình an toàn</span>
               </button>
 
+              <!-- Voice Guidance Start Button -->
+              <button type="button" class="btn-voice-nav" id="btnStartVoiceNav">
+                <span>🔊 Đọc hướng dẫn dẫn đường (Tiếng Việt)</span>
+              </button>
+
               <!-- Route Comparison Results -->
               <div class="route-comparison" id="routeComparison">
                 <div class="route-card route-danger" id="shortestRouteCard">
@@ -402,34 +457,44 @@
           <!-- Leaflet Map Container -->
           <div id="saferouteMap" class="leaflet-map-container" aria-label="Bản đồ cảnh báo ngập lụt và sạt lở TP. Quy Nhơn"></div>
 
-          <!-- Bottom Right Floating Legends -->
-          <div class="map-legends-dock">
+          <!-- Bottom-Left B2B Partnership Badge -->
+          <button type="button" class="b2b-map-badge" id="btnB2bBadge" title="Xem mô hình hợp tác B2B">
+            🤝 Hợp tác B2B: Vận tải · Bảo hiểm · Cứu hộ
+          </button>
+
+          <!-- Bottom Right Floating Legends (Hydrology + Seawall + Road Quality) -->
+          <div class="map-legends-dock" id="mapLegendsDock">
             <div class="legend-box" id="floodLegendBox">
               <div class="legend-title">
-                <span>🌊 Thang đo Độ sâu Ngập lụt (cm)</span>
+                <span>🌊 Ngập úng nội đô &amp; Tuyến kè bảo vệ</span>
               </div>
-              <div class="flood-scale-bar">
-                <div class="scale-seg s1" title="10–20cm"></div>
-                <div class="scale-seg s2" title="21–40cm"></div>
-                <div class="scale-seg s3" title="41–80cm"></div>
-                <div class="scale-seg s4" title="> 80cm"></div>
+              <div class="flood-scale-bar three-tier">
+                <div class="scale-seg s1" title="10–25cm"></div>
+                <div class="scale-seg s2" title="25–50cm"></div>
+                <div class="scale-seg s3" title="> 50cm"></div>
               </div>
-              <div class="flood-scale-labels">
-                <span>10–20cm<br/><small>Cẩn trọng</small></span>
-                <span>21–40cm<br/><small>Chết máy gầm thấp</small></span>
-                <span>41–80cm<br/><small>Nguy hiểm</small></span>
-                <span>&gt;80cm<br/><small>Cấm đường</small></span>
+              <div class="flood-scale-labels three-tier">
+                <span>10–25cm<br/><small>Vùng rìa</small></span>
+                <span>25–50cm<br/><small>Chết máy gầm thấp</small></span>
+                <span>&gt;50cm<br/><small>Tâm rốn ngập</small></span>
+              </div>
+              <div class="seawall-legend-row">
+                <span class="seawall-swatch"></span>
+                <span><strong>Tuyến kè cao</strong> — Ngăn triều/biển tràn</span>
+              </div>
+              <div class="hydro-note">
+                * Ngập úng cục bộ nội đô do mưa lớn quá tải thoát nước; bờ kè Xuân Diệu &amp; Đống Đa vẫn an toàn.
               </div>
             </div>
 
             <div class="legend-box" id="roadLegendBox">
               <div class="legend-title">
-                <span>⚠️ Chất lượng Mặt đường &amp; Vật cản</span>
+                <span>⚠️ Chất lượng Mặt đường (trên tuyến)</span>
               </div>
               <div class="road-legend-items">
                 <div class="rl-item"><span class="rl-swatch pothole"></span> Ổ gà / Sụt lún</div>
                 <div class="rl-item"><span class="rl-swatch landslide"></span> Sạt lở đất</div>
-                <div class="rl-item"><span class="rl-swatch tree"></span> Cây đổ chắn đường</div>
+                <div class="rl-item"><span class="rl-swatch tree"></span> Cây đổ</div>
               </div>
             </div>
           </div>
@@ -437,7 +502,7 @@
       </section>
 
       <!-- ========================================================== -->
-      <!-- MỤC 3: TỔNG QUAN & GIỚI THIỆU GIẢI PHÁP                    -->
+      <!-- MỤC 3: TỔNG QUAN, GIẢI PHÁP & HỢP TÁC B2B                  -->
       <!-- ========================================================== -->
       <section id="view-overview" class="workspace-view">
         <!-- HERO SECTION -->
@@ -459,7 +524,7 @@
               </h1>
 
               <p class="hero-description">
-                Giải pháp bản đồ cảnh báo thời gian thực giúp người dân và lực lượng cứu hộ (xe cứu thương, cứu hỏa) tránh kẹt vào điểm ngập sâu, sạt lở đất, cây đổ hay mặt đường hư hại — mà <strong>không cần lắp đặt trạm cảm biến vật lý đắt đỏ</strong>.
+                Giải pháp bản đồ cảnh báo thời gian thực giúp người dân và lực lượng cứu hộ (xe cứu thương, cứu hỏa) tránh kẹt vào điểm ngập úng nội đô, sạt lở đất, cây đổ hay mặt đường hư hại — mà <strong>không cần lắp đặt trạm cảm biến vật lý đắt đỏ</strong>.
               </p>
 
               <div class="hero-cta-row">
@@ -473,7 +538,6 @@
                 </button>
               </div>
 
-              <!-- Live Metrics Strip -->
               <div class="hero-metrics">
                 <div class="metric-item">
                   <span class="metric-value accent-teal">±2 cm</span>
@@ -492,7 +556,6 @@
               </div>
             </div>
 
-            <!-- Hero Right Visual Card: Live Telemetry Simulation -->
             <div class="hero-visual">
               <div class="telemetry-card">
                 <div class="telemetry-header">
@@ -506,7 +569,7 @@
                 <div class="problem-callout">
                   <div class="callout-icon danger">!</div>
                   <div>
-                    <strong>Vấn đề bản đồ truyền thống:</strong> Chỉ phát hiện kẹt xe sau 15–30 phút, không phân biệt được tắc đường thường với điểm ngập sâu 60cm, sạt lở hay cây đổ — khiến xe cứu thương &amp; người dân bị mắc kẹt nguy hiểm.
+                    <strong>Vấn đề bản đồ truyền thống:</strong> Chỉ phát hiện kẹt xe sau 15–30 phút, không phân biệt được tắc đường thường với rốn ngập sâu nội đô, sạt lở hay cây đổ — khiến xe cứu thương &amp; người dân bị mắc kẹt nguy hiểm.
                   </div>
                 </div>
 
@@ -592,12 +655,12 @@
                 <div class="step-icon-wrap amber">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="28" height="28"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                 </div>
-                <h3>AI Kiểm chứng &amp; Chuẩn hóa Thời gian thực</h3>
-                <p>Dữ liệu đa nguồn được hợp nhất (Sensor Fusion) và kiểm chứng chéo trong vòng vài giây:</p>
+                <h3>AI Kiểm chứng &amp; Chuẩn hóa Thủy văn</h3>
+                <p>Hợp nhất dữ liệu đa nguồn và bản đồ địa hình đô thị theo thời gian thực:</p>
                 <ul class="step-list">
-                  <li><strong>Đo ngập từng centimet:</strong> Đối chiếu tỷ lệ ngập bánh xe với âm thanh nước bắn để suy ra độ sâu (10cm – &gt;80cm).</li>
-                  <li><strong>Kiểm duyệt ảnh cộng đồng:</strong> AI phát hiện ảnh cũ/cắt ghép, xác thực tọa độ GPS &amp; gắn nhãn <em>"Đã AI xác thực"</em>.</li>
-                  <li><strong>Chuẩn hóa chuỗi thời gian:</strong> Tự động cập nhật mức nước tăng/rút theo từng phút.</li>
+                  <li><strong>Mô phỏng rốn ngập:</strong> Lan tỏa vùng ngập theo cao độ ô bàn cờ phố, tách biệt rạch ròi với tuyến kè cao ngăn biển.</li>
+                  <li><strong>Kiểm duyệt ảnh cộng đồng:</strong> AI phát hiện ảnh cũ/cắt ghép, xác thực GPS &amp; gắn nhãn <em>"Đã AI xác thực"</em>.</li>
+                  <li><strong>Chuẩn hóa chuỗi thời gian:</strong> Cập nhật nước dâng/rút theo từng phút.</li>
                 </ul>
               </article>
 
@@ -610,21 +673,61 @@
                 <div class="step-icon-wrap cyan">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="28" height="28"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
                 </div>
-                <h3>Cảnh báo 2 Lớp Bản đồ &amp; Điều hướng An toàn</h3>
-                <p>Hiển thị trực quan tình trạng giao thông mùa bão và dẫn đường thông minh theo từng loại phương tiện:</p>
+                <h3>Điều hướng Thông minh, Giọng nói &amp; An toàn Gia đình</h3>
+                <p>Dẫn đường bằng giọng nói tiếng Việt, Trợ lý AI và giám sát an toàn người thân:</p>
                 <ul class="step-list">
-                  <li><strong>Lớp Ngập lụt:</strong> Dải màu chuyển sắc theo độ sâu từ 10cm đến &gt;80cm.</li>
-                  <li><strong>Lớp Mặt đường:</strong> Cảnh báo ổ gà, sụt lún, sạt lở đất, cây đổ.</li>
-                  <li><strong>Safe Routing:</strong> Né điểm ngập vượt ngưỡng gầm xe; ưu tiên tuyến thông thoáng cho <em>Xe máy, Ô tô gầm thấp &amp; Xe cứu hộ</em>.</li>
+                  <li><strong>Safe Routing:</strong> Né rốn ngập vượt ngưỡng gầm xe cho <em>Xe máy, Ô tô &amp; Cứu hộ</em>.</li>
+                  <li><strong>Trợ lý AI &amp; Giọng nói:</strong> Hiểu câu lệnh tự nhiên và đọc cảnh báo khi chạy nền.</li>
+                  <li><strong>Hộ gia đình:</strong> Theo dõi vị trí an toàn của người thân trong mùa bão.</li>
                 </ul>
               </article>
             </div>
+          </div>
+        </section>
 
-            <!-- Bottom CTA Banner -->
+        <!-- B2B ENTERPRISE PARTNERSHIP SECTION -->
+        <section id="b2b-section" class="section-block section-alt">
+          <div class="container">
+            <div class="section-header">
+              <span class="section-kicker">MÔ HÌNH HỆ SINH THÁI B2B &amp; CỘNG ĐỒNG</span>
+              <h2>Hợp tác Doanh nghiệp &amp; Lực lượng Cứu hộ Địa phương</h2>
+              <p>SafeRoute CyberShield kết nối dữ liệu cảm biến hai chiều cùng các đối tác chiến lược nhằm mở rộng mạng lưới quan trắc 0 đồng và giảm thiểu thiệt hại mùa mưa bão.</p>
+            </div>
+
+            <div class="b2b-grid">
+              <article class="b2b-card">
+                <div class="b2b-icon teal">🚌</div>
+                <h3>Doanh nghiệp Vận tải &amp; Xe buýt</h3>
+                <p>Tích hợp hộp đen &amp; camera tuyến xe buýt cố định để phủ sóng liên tục các trục đường chính và khu công nghiệp Phú Tài – Nhơn Bình.</p>
+                <span class="b2b-tag">API Telemetry B2B</span>
+              </article>
+
+              <article class="b2b-card">
+                <div class="b2b-icon cyan">🚖</div>
+                <h3>Hãng Xe công nghệ</h3>
+                <p>Tài xế nhận cảnh báo ngập sâu sớm để tránh hư xe, đồng thời chia sẻ ẩn danh dữ liệu camera hành trình và rung chấn mặt đường.</p>
+                <span class="b2b-tag">SDK Chạy ngầm</span>
+              </article>
+
+              <article class="b2b-card">
+                <div class="b2b-icon amber">🛡️</div>
+                <h3>Doanh nghiệp Bảo hiểm</h3>
+                <p>Cảnh báo chủ xe né điểm ngập &gt;25cm giúp giảm mạnh tỷ lệ bồi thường thủy kích, đồng thời xác thực lịch sử thủy văn tại hiện trường.</p>
+                <span class="b2b-tag">Giảm rủi ro thủy kích</span>
+              </article>
+
+              <article class="b2b-card">
+                <div class="b2b-icon orange">🚑</div>
+                <h3>Đội Cứu hộ &amp; PCCC Địa phương</h3>
+                <p>Cung cấp bảng điều phối tuyến đường riêng cho xe gầm cao (≤ 50cm), cập nhật tức thời sạt lở đèo &amp; cây đổ để tiếp cận điểm khẩn cấp.</p>
+                <span class="b2b-tag">Ưu tiên Cứu nạn</span>
+              </article>
+            </div>
+
             <div class="landing-cta-banner">
               <div>
-                <h3>Trải nghiệm ngay Nền tảng Bản đồ &amp; Điều hướng Thực tế tại TP. Quy Nhơn</h3>
-                <p>Bật/tắt 2 lớp bản đồ ngập lụt &amp; chất lượng mặt đường, tìm lộ trình an toàn cho xe cứu thương hoặc gửi báo cáo sự cố hiện trường trực tiếp.</p>
+                <h3>Trải nghiệm ngay Bản đồ Thủy văn &amp; Điều hướng AI tại TP. Quy Nhơn</h3>
+                <p>Xem vùng rốn ngập nội đô, tuyến kè bảo vệ Xuân Diệu – Đống Đa, thử Trợ lý AI hoặc chế độ An toàn Hộ gia đình.</p>
               </div>
               <button class="btn-primary-lg" id="btnBottomOpenMap" type="button">
                 <span>Quay lại Bản đồ &amp; Lộ trình</span>
@@ -636,6 +739,47 @@
       </section>
 
     </main>
+  </div>
+
+  <!-- ==================== AUTH MODAL (ĐĂNG NHẬP / ĐĂNG KÝ) ==================== -->
+  <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-dialog compact">
+      <div class="modal-header">
+        <div>
+          <h2 id="authModalTitle">Đăng nhập / Đăng ký Miễn phí</h2>
+          <p>Mở khóa phạm vi bản đồ toàn TP. Quy Nhơn (gỡ bỏ giới hạn 4.5 km của Chế độ Khách)</p>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseAuthModal" aria-label="Đóng">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Đăng nhập</button>
+          <button type="button" class="auth-tab" data-auth-tab="register">Đăng ký miễn phí</button>
+        </div>
+
+        <form id="authForm">
+          <div class="form-group">
+            <label for="authAccount">Số điện thoại hoặc Email</label>
+            <input type="text" id="authAccount" class="form-control" placeholder="VD: nguyenvanan@gmail.com hoặc 0905..." required />
+          </div>
+          <div class="form-group">
+            <label for="authPassword">Mật khẩu</label>
+            <input type="password" id="authPassword" class="form-control" placeholder="••••••••" required />
+          </div>
+          <div class="form-group hidden" id="authNameGroup">
+            <label for="authFullName">Họ và tên (hiển thị cho Hộ gia đình)</label>
+            <input type="text" id="authFullName" class="form-control" placeholder="VD: Nguyễn Văn An" />
+          </div>
+          <button type="submit" class="btn-submit-report full" id="btnAuthSubmit">Đăng nhập &amp; Mở khóa Toàn TP</button>
+        </form>
+
+        <div class="auth-divider"><span>hoặc</span></div>
+        <button type="button" class="btn-demo-login" id="btnQuickDemoLogin">
+          ⚡ Đăng nhập nhanh (Tài khoản Demo Quy Nhơn)
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Toast Notification Container -->

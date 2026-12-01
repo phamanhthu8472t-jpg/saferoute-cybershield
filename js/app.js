@@ -1,13 +1,16 @@
 /* ==========================================================================
-   SAFEROUTE CYBERSHIELD — LEFT SIDEBAR & UNIFIED MAP/ROUTING CONTROLLER
+   SAFEROUTE CYBERSHIELD — UNIFIED APP CONTROLLER
+   (AI Assistant, Voice vi-VN, Family Tracking, 4.5km Guest Limit & Mobile UX)
    ========================================================================== */
 
 (function () {
   const Data = window.SafeRouteData;
   const MapCtrl = window.SafeRouteMap;
 
-  // App State — Default screen is Mục 1: 'map-routing'
-  let activeSection = 'map-routing'; // 'map-routing' | 'alerts' | 'overview'
+  const isMobileInit = window.innerWidth <= 900;
+
+  // App State
+  let activeSection = 'map-routing';
   let incidents = [...Data.INITIAL_INCIDENTS];
   let selectedVehicle = 'motorbike';
   let activeFilter = 'all';
@@ -15,9 +18,17 @@
   let uploadedPhotoDataUrl = null;
   let lastNewIncidentId = null;
 
-  // Current origin/dest node keys
-  let currentOriginId = 'ben_xe_qn';
-  let currentDestId = 'benh_vien_bd';
+  let isLoggedIn = false;
+  let userDisplayName = '';
+  let familyVisible = false;
+  let voiceEnabled = false;
+  let lastRouteResult = null;
+  let activeRouteEdgeIds = [];
+  let hasUserSelectedRoute = !isMobileInit; // On mobile, keep road hazards hidden until user chooses a route
+
+  // Default origin/dest in Quy Nhơn
+  let currentOriginId = 'cho_lon';
+  let currentDestId = 'nguyen_tat_thanh';
 
   // Navigation & Shell Elements
   const navSidebar = document.getElementById('navSidebar');
@@ -26,25 +37,57 @@
   const viewOverview = document.getElementById('view-overview');
   const viewWorkspace = document.getElementById('view-workspace');
   const navAlertCount = document.getElementById('navAlertCount');
+  const mobileRouteBar = document.getElementById('mobileRouteBar');
 
-  // Floating Safe Routing Panel Elements (in Mục 1)
+  // Floating Routing & AI Elements
   const floatingRoutingPanel = document.getElementById('floatingRoutingPanel');
   const frpHeader = document.getElementById('frpHeader');
   const btnToggleRoutingPanel = document.getElementById('btnToggleRoutingPanel');
   const quyNhonPlacesList = document.getElementById('quyNhonPlaces');
   const inputOrigin = document.getElementById('inputOrigin');
   const inputDestination = document.getElementById('inputDestination');
+  const mobInputOrigin = document.getElementById('mobInputOrigin');
+  const mobInputDestination = document.getElementById('mobInputDestination');
   const btnPickOriginMap = document.getElementById('btnPickOriginMap');
   const btnPickDestMap = document.getElementById('btnPickDestMap');
   const vehicleBtns = document.querySelectorAll('.vehicle-btn');
   const btnFindRoute = document.getElementById('btnFindRoute');
+  const btnMobFindRoute = document.getElementById('btnMobFindRoute');
+  const btnMobTogglePanel = document.getElementById('btnMobTogglePanel');
 
+  // AI Command Elements
+  const aiCommandInput = document.getElementById('aiCommandInput');
+  const btnAiMic = document.getElementById('btnAiMic');
+  const btnAiSend = document.getElementById('btnAiSend');
+  const btnAiSample = document.getElementById('btnAiSample');
+
+  // Route Cards
   const shortestStatusTag = document.getElementById('shortestStatusTag');
   const shortestRouteMetrics = document.getElementById('shortestRouteMetrics');
   const shortestRouteReason = document.getElementById('shortestRouteReason');
   const safeStatusTag = document.getElementById('safeStatusTag');
   const safeRouteMetrics = document.getElementById('safeRouteMetrics');
   const safeRouteReason = document.getElementById('safeRouteReason');
+
+  // Product Feature Elements: Auth, Family, Voice
+  const btnAuthModal = document.getElementById('btnAuthModal');
+  const btnMobAuth = document.getElementById('btnMobAuth');
+  const btnGuestUnlock = document.getElementById('btnGuestUnlock');
+  const guestBanner = document.getElementById('guestBanner');
+  const authModal = document.getElementById('authModal');
+  const authTabs = document.querySelectorAll('.auth-tab');
+  const authNameGroup = document.getElementById('authNameGroup');
+  const btnAuthSubmit = document.getElementById('btnAuthSubmit');
+  const authForm = document.getElementById('authForm');
+
+  const btnToggleFamily = document.getElementById('btnToggleFamily');
+  const btnMobFamily = document.getElementById('btnMobFamily');
+  const familyPanel = document.getElementById('familyPanel');
+  const familyList = document.getElementById('familyList');
+
+  const btnToggleVoice = document.getElementById('btnToggleVoice');
+  const btnMobVoice = document.getElementById('btnMobVoice');
+  const btnStartVoiceNav = document.getElementById('btnStartVoiceNav');
 
   // Alerts & Layer Elements
   const alertsList = document.getElementById('alertsList');
@@ -100,9 +143,9 @@
   function ensureMapReady() {
     if (!mapInitialized) {
       MapCtrl.initMap();
-      MapCtrl.renderIncidents(incidents);
       mapInitialized = true;
-      handleComputeRoute();
+      MapCtrl.setGuestLimitVisible(!isLoggedIn);
+      handleComputeRoute(false);
     } else {
       MapCtrl.invalidateSize();
     }
@@ -114,6 +157,10 @@
     navItems.forEach((item) => {
       item.classList.toggle('active', item.dataset.section === section);
     });
+
+    if (mobileRouteBar) {
+      mobileRouteBar.classList.toggle('hidden-mode', section !== 'map-routing');
+    }
 
     if (section === 'overview') {
       viewOverview.classList.add('active');
@@ -133,12 +180,19 @@
     item.addEventListener('click', () => switchSection(item.dataset.section));
   });
 
-  // Brand & Overview CTAs
   document.getElementById('brandLogo').addEventListener('click', () => switchSection('map-routing'));
   document.getElementById('mobileBrandBtn').addEventListener('click', () => switchSection('map-routing'));
   document.getElementById('btnHeroOpenMap').addEventListener('click', () => switchSection('map-routing'));
   document.getElementById('btnHeroOpenAlerts').addEventListener('click', () => switchSection('alerts'));
   document.getElementById('btnBottomOpenMap').addEventListener('click', () => switchSection('map-routing'));
+
+  document.getElementById('btnB2bBadge').addEventListener('click', () => {
+    switchSection('overview');
+    setTimeout(() => {
+      const b2b = document.getElementById('b2b-section');
+      if (b2b) b2b.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  });
 
   document.getElementById('btnSidebarQuickReport').addEventListener('click', () => {
     switchSection('alerts');
@@ -147,7 +201,6 @@
     repLocationName.focus();
   });
 
-  // Desktop Sidebar Collapse / Expand
   document.getElementById('btnSidebarCollapse').addEventListener('click', () => {
     navSidebar.classList.toggle('collapsed');
     if (mapInitialized) {
@@ -155,14 +208,30 @@
     }
   });
 
-  // Mobile Drawer Open / Close
   document.getElementById('btnMobileMenuOpen').addEventListener('click', openMobileDrawer);
   sidebarBackdrop.addEventListener('click', closeMobileDrawer);
 
-  // ==================== FLOATING ROUTING PANEL (MỤC 1) ====================
-  function toggleRoutingPanel(forceState) {
-    if (typeof forceState === 'boolean') {
-      floatingRoutingPanel.classList.toggle('collapsed', forceState);
+  // ==================== MOBILE FULL-SCREEN & ROUTING PANEL TOGGLE ====================
+  function setMobilePanelVisible(visible) {
+    floatingRoutingPanel.classList.toggle('mobile-hidden', !visible);
+    if (btnMobTogglePanel) {
+      btnMobTogglePanel.textContent = visible ? 'Ẩn bảng' : 'Bảng';
+    }
+  }
+
+  if (isMobileInit) {
+    // On mobile, start with floating panel hidden so the map is full-screen!
+    setMobilePanelVisible(false);
+    // On mobile, hide full road quality layer by default; only show route-level hazards after routing
+    chkRoadLayer.checked = false;
+  } else {
+    chkRoadLayer.checked = true;
+  }
+
+  function toggleRoutingPanel() {
+    if (window.innerWidth <= 900) {
+      const isHidden = floatingRoutingPanel.classList.contains('mobile-hidden');
+      setMobilePanelVisible(isHidden);
     } else {
       floatingRoutingPanel.classList.toggle('collapsed');
     }
@@ -172,7 +241,21 @@
     if (e.target.closest('#btnToggleRoutingPanel')) return;
     toggleRoutingPanel();
   });
-  btnToggleRoutingPanel.addEventListener('click', () => toggleRoutingPanel());
+  btnToggleRoutingPanel.addEventListener('click', toggleRoutingPanel);
+  btnMobTogglePanel.addEventListener('click', () => {
+    const isHidden = floatingRoutingPanel.classList.contains('mobile-hidden');
+    setMobilePanelVisible(isHidden);
+  });
+
+  // ==================== PLACE INPUTS & SAFE ROUTING ====================
+  function syncPlaceInputsText() {
+    const origName = Data.ROAD_NODES[currentOriginId].name;
+    const destName = Data.ROAD_NODES[currentDestId].name;
+    inputOrigin.value = origName;
+    inputDestination.value = destName;
+    if (mobInputOrigin) mobInputOrigin.value = origName;
+    if (mobInputDestination) mobInputDestination.value = destName;
+  }
 
   function populatePlaceOptions() {
     quyNhonPlacesList.innerHTML = '';
@@ -181,22 +264,35 @@
       opt.value = node.name;
       quyNhonPlacesList.appendChild(opt);
     });
-
-    // Default demo route in Quy Nhơn: Bến xe Quy Nhơn -> BVĐK tỉnh Bình Định
-    currentOriginId = 'ben_xe_qn';
-    currentDestId = 'benh_vien_bd';
-    inputOrigin.value = Data.ROAD_NODES[currentOriginId].name;
-    inputDestination.value = Data.ROAD_NODES[currentDestId].name;
+    currentOriginId = 'cho_lon';
+    currentDestId = 'nguyen_tat_thanh';
+    syncPlaceInputsText();
   }
 
-  // Select text on focus so user can easily type or see all datalist places
-  [inputOrigin, inputDestination].forEach((inp) => {
+  [inputOrigin, inputDestination, mobInputOrigin, mobInputDestination].forEach((inp) => {
+    if (!inp) return;
     inp.addEventListener('focus', () => inp.select());
   });
 
-  function resolveInputsAndCompute(showWarning) {
-    const resolvedOrigin = Data.resolvePlaceInput(inputOrigin.value);
-    const resolvedDest = Data.resolvePlaceInput(inputDestination.value);
+  function isWithinGuestRadius(nodeId) {
+    if (isLoggedIn) return true;
+    const node = Data.ROAD_NODES[nodeId];
+    if (!node) return true;
+    const dKm = Data.haversineKm(
+      Data.USER_CURRENT_POS.lat,
+      Data.USER_CURRENT_POS.lng,
+      node.lat,
+      node.lng
+    );
+    return dKm <= Data.GUEST_RADIUS_METERS / 1000;
+  }
+
+  function resolveInputsAndCompute(fromMobileBar, showWarning) {
+    const oVal = fromMobileBar ? mobInputOrigin.value : inputOrigin.value;
+    const dVal = fromMobileBar ? mobInputDestination.value : inputDestination.value;
+
+    const resolvedOrigin = Data.resolvePlaceInput(oVal);
+    const resolvedDest = Data.resolvePlaceInput(dVal);
 
     if (resolvedOrigin) currentOriginId = resolvedOrigin;
     if (resolvedDest) currentDestId = resolvedDest;
@@ -205,13 +301,19 @@
       showToast('Chưa nhận diện được địa điểm tại Quy Nhơn — vui lòng chọn từ gợi ý hoặc chạm 📍 lên bản đồ.');
       return;
     }
-    handleComputeRoute();
+    syncPlaceInputsText();
+    handleComputeRoute(true);
   }
 
-  inputOrigin.addEventListener('change', () => resolveInputsAndCompute(false));
-  inputDestination.addEventListener('change', () => resolveInputsAndCompute(false));
+  inputOrigin.addEventListener('change', () => resolveInputsAndCompute(false, false));
+  inputDestination.addEventListener('change', () => resolveInputsAndCompute(false, false));
+  if (mobInputOrigin) {
+    mobInputOrigin.addEventListener('change', () => resolveInputsAndCompute(true, false));
+  }
+  if (mobInputDestination) {
+    mobInputDestination.addEventListener('change', () => resolveInputsAndCompute(true, false));
+  }
 
-  // Tap map to pick Origin or Destination
   function startRouteMapPick(target) {
     ensureMapReady();
     btnPickOriginMap.classList.toggle('picking', target === 'origin');
@@ -228,31 +330,80 @@
       btnPickDestMap.classList.remove('picking');
 
       const nearest = Data.findNearestNode(lat, lng);
-      if (target === 'origin') {
-        currentOriginId = nearest.id;
-        inputOrigin.value = `${nearest.node.name}`;
-      } else {
-        currentDestId = nearest.id;
-        inputDestination.value = `${nearest.node.name}`;
-      }
-      handleComputeRoute();
-      showToast(`Đã chọn ${target === 'origin' ? 'điểm xuất phát' : 'điểm đến'}: ${nearest.node.name}`);
+      if (target === 'origin') currentOriginId = nearest.id;
+      else currentDestId = nearest.id;
+
+      syncPlaceInputsText();
+      handleComputeRoute(true);
+      showToast(`Đã chọn ${target === 'origin' ? 'điểm đi' : 'điểm đến'}: ${nearest.node.name}`);
     });
   }
 
   btnPickOriginMap.addEventListener('click', () => startRouteMapPick('origin'));
   btnPickDestMap.addEventListener('click', () => startRouteMapPick('dest'));
 
-  function handleComputeRoute() {
+  // Smart Incident Layer Sync (handles Mobile Route-Only decluttering automatically!)
+  function syncLayerControls() {
+    const showFlood = chkFloodLayer.checked;
+    const showRoadAll = chkRoadLayer.checked;
+    const showSensor = chkSensorLayer.checked;
+
+    toggleFloodLabel.classList.toggle('active', showFlood);
+    toggleRoadLabel.classList.toggle('active', showRoadAll);
+    toggleSensorLabel.classList.toggle('active', showSensor);
+
+    floodLegendBox.classList.toggle('hidden', !showFlood);
+
+    if (mapInitialized) {
+      if (showRoadAll) {
+        // User explicitly toggled full Road Quality layer ON
+        MapCtrl.renderIncidents(incidents, null);
+        MapCtrl.setLayerVisible('road', true);
+        roadLegendBox.classList.remove('hidden');
+      } else if (hasUserSelectedRoute && activeRouteEdgeIds.length > 0) {
+        // Mobile decluttered mode: show ONLY road hazards along the user's selected route!
+        MapCtrl.renderIncidents(incidents, activeRouteEdgeIds);
+        const hasHazardsOnRoute = incidents.some(
+          (i) => i.type !== 'flood' && i.edgeId && activeRouteEdgeIds.includes(i.edgeId)
+        );
+        MapCtrl.setLayerVisible('road', hasHazardsOnRoute);
+        roadLegendBox.classList.toggle('hidden', !hasHazardsOnRoute);
+      } else {
+        MapCtrl.renderIncidents(incidents, []);
+        MapCtrl.setLayerVisible('road', false);
+        roadLegendBox.classList.add('hidden');
+      }
+
+      MapCtrl.setLayerVisible('flood', showFlood);
+      MapCtrl.setLayerVisible('sensor', showSensor);
+      MapCtrl.setLayerVisible('family', familyVisible);
+    }
+  }
+
+  function handleComputeRoute(isUserAction) {
+    if (isUserAction) {
+      hasUserSelectedRoute = true;
+    }
     if (currentOriginId === currentDestId) {
       showToast('Vui lòng chọn điểm xuất phát và điểm đến khác nhau.');
+      return;
+    }
+
+    // Enforce 4.5km Guest Radius Limit when not logged in
+    if (!isWithinGuestRadius(currentOriginId) || !isWithinGuestRadius(currentDestId)) {
+      showToast('🔒 Điểm này nằm ngoài bán kính 4.5 km của Chế độ Khách. Đăng nhập miễn phí để mở khóa toàn TP. Quy Nhơn!');
+      openAuthModal();
       return;
     }
 
     const result = Data.computeRouteComparison(currentOriginId, currentDestId, selectedVehicle, incidents);
     if (!result || !result.shortest || !result.safe) return;
 
+    lastRouteResult = result;
     const { shortest, safe, vehicle } = result;
+
+    // Collect edge IDs along both routes so mobile route-only road warnings appear automatically
+    activeRouteEdgeIds = [...new Set([...(shortest.edgeIds || []), ...(safe.edgeIds || [])])];
 
     shortestRouteMetrics.textContent = `${shortest.totalDistKm} km · ~${shortest.etaMin} phút`;
     if (shortest.blockedCount > 0 || shortest.hazards.length > 0) {
@@ -271,20 +422,25 @@
       safeStatusTag.className = 'route-tag safe';
       safeRouteReason.textContent =
         safe.maxDepth > 0
-          ? `SafeRoute đã né điểm nguy hiểm. Mực nước tối đa gặp phải: ${safe.maxDepth}cm (Trong ngưỡng ≤ ${vehicle.maxDepthCm}cm).`
+          ? `SafeRoute đã né rốn ngập. Mực nước tối đa gặp phải: ${safe.maxDepth}cm (Trong ngưỡng ≤ ${vehicle.maxDepthCm}cm).`
           : `Lộ trình khô ráo 100%, không gặp sạt lở hay cây đổ cho ${vehicle.label}.`;
     } else {
       safeStatusTag.textContent = 'Hạn chế nghiêm trọng';
       safeStatusTag.className = 'route-tag danger';
-      safeRouteReason.textContent = 'Tất cả tuyến tiếp cận đều có sự cố nặng, cần lực lượng cứu hộ chuyên dụng hỗ trợ.';
+      safeRouteReason.textContent = 'Tất cả tuyến tiếp cận đều có sự cố nặng, cần lực lượng cứu hộ hỗ trợ.';
     }
 
     if (mapInitialized) {
+      syncLayerControls();
       MapCtrl.drawRouteComparison(
         Data.ROAD_NODES[currentOriginId],
         Data.ROAD_NODES[currentDestId],
         result
       );
+    }
+
+    if (isUserAction && voiceEnabled) {
+      speakCurrentRoute();
     }
   }
 
@@ -293,36 +449,241 @@
       vehicleBtns.forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       selectedVehicle = btn.dataset.vehicle;
-      handleComputeRoute();
+      handleComputeRoute(true);
     });
   });
 
-  btnFindRoute.addEventListener('click', () => resolveInputsAndCompute(true));
-
-  // ==================== LAYER TOGGLES ====================
-  function syncLayerControls() {
-    const showFlood = chkFloodLayer.checked;
-    const showRoad = chkRoadLayer.checked;
-    const showSensor = chkSensorLayer.checked;
-
-    toggleFloodLabel.classList.toggle('active', showFlood);
-    toggleRoadLabel.classList.toggle('active', showRoad);
-    toggleSensorLabel.classList.toggle('active', showSensor);
-
-    floodLegendBox.classList.toggle('hidden', !showFlood);
-    roadLegendBox.classList.toggle('hidden', !showRoad);
-
-    MapCtrl.setLayerVisible('flood', showFlood);
-    MapCtrl.setLayerVisible('road', showRoad);
-    MapCtrl.setLayerVisible('sensor', showSensor);
-  }
+  btnFindRoute.addEventListener('click', () => resolveInputsAndCompute(false, true));
+  btnMobFindRoute.addEventListener('click', () => {
+    resolveInputsAndCompute(true, true);
+    setMobilePanelVisible(true);
+  });
 
   chkFloodLayer.addEventListener('change', syncLayerControls);
   chkRoadLayer.addEventListener('change', syncLayerControls);
   chkSensorLayer.addEventListener('change', syncLayerControls);
 
-  document.getElementById('btnResetMapView').addEventListener('click', () => {
-    MapCtrl.resetView();
+  document.getElementById('btnResetMapView').addEventListener('click', () => MapCtrl.resetView());
+
+  // ==================== VOICE NAVIGATION & BACKGROUND MODE (Web Speech API) ====================
+  function speakVietnamese(text) {
+    showToast(`🔊 ${text}`);
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'vi-VN';
+        utter.rate = 1.02;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        // Toast fallback already shown
+      }
+    }
+  }
+
+  function speakCurrentRoute() {
+    if (!lastRouteResult || !lastRouteResult.safe) return;
+    const { safe, shortest, vehicle } = lastRouteResult;
+    const orig = Data.ROAD_NODES[currentOriginId].name.split('(')[0].trim();
+    const dest = Data.ROAD_NODES[currentDestId].name.split('(')[0].trim();
+    const firstStreets = safe.streetNames.slice(0, 3).join(', đi tiếp qua ');
+    const warnText =
+      shortest.hazards.length > 0
+        ? `Hệ thống đã né cảnh báo ${shortest.hazards[0]}.`
+        : 'Tuyến đường đang thông thoáng.';
+    const msg = `Bắt đầu dẫn đường an toàn cho ${vehicle.label} từ ${orig} đến ${dest}. Quãng đường ${safe.totalDistKm} kilômét, dự kiến ${safe.etaMin} phút. Lộ trình đi qua ${firstStreets}. ${warnText}`;
+    speakVietnamese(msg);
+  }
+
+  function toggleVoiceMode() {
+    voiceEnabled = !voiceEnabled;
+    btnToggleVoice.classList.toggle('active', voiceEnabled);
+    if (btnMobVoice) btnMobVoice.classList.toggle('active', voiceEnabled);
+    btnToggleVoice.innerHTML = voiceEnabled
+      ? '<span>🔊 Giọng nói &amp; Chạy nền: BẬT</span>'
+      : '<span>🔊 Giọng nói &amp; Chạy nền</span>';
+
+    if (voiceEnabled) {
+      speakVietnamese('Đã bật chỉ đường giọng nói tiếng Việt và cảnh báo chạy nền tiết kiệm pin.');
+    } else {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      showToast('Đã tắt chế độ đọc giọng nói.');
+    }
+  }
+
+  btnToggleVoice.addEventListener('click', toggleVoiceMode);
+  if (btnMobVoice) btnMobVoice.addEventListener('click', toggleVoiceMode);
+  btnStartVoiceNav.addEventListener('click', () => {
+    if (!voiceEnabled) {
+      voiceEnabled = true;
+      btnToggleVoice.classList.add('active');
+      if (btnMobVoice) btnMobVoice.classList.add('active');
+      btnToggleVoice.innerHTML = '<span>🔊 Giọng nói &amp; Chạy nền: BẬT</span>';
+    }
+    speakCurrentRoute();
+  });
+
+  // ==================== SMART AI ASSISTANT COMMAND BAR ====================
+  function executeAiCommand(rawText) {
+    const parsed = Data.parseNaturalCommand(rawText);
+    if (!parsed || (!parsed.originId && !parsed.destId && !parsed.vehicleId)) {
+      showToast('Trợ lý AI chưa rõ địa điểm — hãy thử: "Xe máy từ Chợ Lớn đến Nguyễn Tất Thành"');
+      return;
+    }
+
+    if (parsed.vehicleId) {
+      selectedVehicle = parsed.vehicleId;
+      vehicleBtns.forEach((b) => b.classList.toggle('active', b.dataset.vehicle === selectedVehicle));
+    }
+    if (parsed.originId) currentOriginId = parsed.originId;
+    if (parsed.destId) currentDestId = parsed.destId;
+
+    syncPlaceInputsText();
+    handleComputeRoute(false);
+
+    const vName = Data.VEHICLE_PROFILES[selectedVehicle].label;
+    const oName = Data.ROAD_NODES[currentOriginId].name.split('(')[0].trim();
+    const dName = Data.ROAD_NODES[currentDestId].name.split('(')[0].trim();
+    const msg = `✨ Trợ lý AI đã thiết lập lộ trình an toàn cho ${vName} từ ${oName} đến ${dName}.`;
+    if (voiceEnabled) speakVietnamese(msg);
+    else showToast(msg);
+  }
+
+  btnAiSend.addEventListener('click', () => executeAiCommand(aiCommandInput.value));
+  aiCommandInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      executeAiCommand(aiCommandInput.value);
+    }
+  });
+  btnAiSample.addEventListener('click', () => {
+    const sample = 'Tìm đường cho xe máy từ Chợ Lớn đến Nguyễn Tất Thành tránh ngập';
+    aiCommandInput.value = sample;
+    executeAiCommand(sample);
+  });
+
+  // Voice Recognition Mic (Web SpeechRecognition API with graceful fallback)
+  btnAiMic.addEventListener('click', () => {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      const sample = 'Tìm đường cho xe máy từ Chợ Lớn đến Nguyễn Tất Thành tránh ngập';
+      aiCommandInput.value = sample;
+      showToast('Trình duyệt chưa hỗ trợ thu âm trực tiếp — đã điền câu lệnh mẫu để bạn nhấn Chạy.');
+      return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = 'vi-VN';
+    rec.interimResults = false;
+    btnAiMic.classList.add('listening');
+    showToast('🎤 Đang nghe lệnh tiếng Việt...');
+    rec.onresult = (ev) => {
+      const transcript = ev.results[0][0].transcript;
+      aiCommandInput.value = transcript;
+      executeAiCommand(transcript);
+    };
+    rec.onerror = () => showToast('Không nhận được âm thanh, vui lòng thử gõ lệnh.');
+    rec.onend = () => btnAiMic.classList.remove('listening');
+    rec.start();
+  });
+
+  // ==================== FAMILY TRACKING FEATURE ====================
+  function renderFamilyList() {
+    familyList.innerHTML = '';
+    Data.FAMILY_MEMBERS.forEach((m) => {
+      const card = document.createElement('div');
+      card.className = `family-card ${m.status === 'warning' ? 'warn' : 'safe'}`;
+      card.innerHTML = `
+        <div class="family-card-top">
+          <span>${m.avatar} ${m.name}</span>
+          <span class="verified-tag" style="${m.status === 'warning' ? 'background:rgba(249,115,22,0.2);color:#fdba74;' : ''}">${m.status === 'warning' ? '⚠ Gần ngập' : '✓ An toàn'}</span>
+        </div>
+        <div class="family-card-meta">
+          <div>${m.street}</div>
+          <div>${m.statusText} · ${m.updated}</div>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        ensureMapReady();
+        MapCtrl.focusFamilyMember(m);
+      });
+      familyList.appendChild(card);
+    });
+  }
+
+  function toggleFamilyMode(forceState) {
+    familyVisible = typeof forceState === 'boolean' ? forceState : !familyVisible;
+    btnToggleFamily.classList.toggle('active', familyVisible);
+    if (btnMobFamily) btnMobFamily.classList.toggle('active', familyVisible);
+    familyPanel.classList.toggle('hidden', !familyVisible);
+    if (mapInitialized) {
+      MapCtrl.setLayerVisible('family', familyVisible);
+    }
+  }
+
+  btnToggleFamily.addEventListener('click', () => toggleFamilyMode());
+  if (btnMobFamily) btnMobFamily.addEventListener('click', () => toggleFamilyMode());
+  document.getElementById('btnCloseFamily').addEventListener('click', () => toggleFamilyMode(false));
+
+  // ==================== AUTH MODAL & 4.5KM GUEST LIMIT ====================
+  function openAuthModal() {
+    authModal.classList.remove('hidden');
+  }
+  function closeAuthModal() {
+    authModal.classList.add('hidden');
+  }
+
+  function applyLoggedInState(name) {
+    isLoggedIn = true;
+    userDisplayName = name || 'Thành viên';
+    guestBanner.classList.add('hidden');
+    btnAuthModal.classList.add('logged-in');
+    btnAuthModal.innerHTML = `<span>👤 ${userDisplayName} (Toàn TP)</span>`;
+    if (btnMobAuth) {
+      btnMobAuth.classList.add('logged-in');
+      btnMobAuth.textContent = 'Toàn TP';
+    }
+    if (mapInitialized) {
+      MapCtrl.setGuestLimitVisible(false);
+    }
+    closeAuthModal();
+    showToast('✓ Đăng nhập thành công! Đã mở khóa phạm vi toàn TP. Quy Nhơn.');
+  }
+
+  btnAuthModal.addEventListener('click', () => {
+    if (isLoggedIn) {
+      showToast(`Bạn đang đăng nhập với tài khoản: ${userDisplayName} (Phạm vi toàn TP. Quy Nhơn).`);
+    } else {
+      openAuthModal();
+    }
+  });
+  if (btnMobAuth) {
+    btnMobAuth.addEventListener('click', () => {
+      if (!isLoggedIn) openAuthModal();
+      else showToast(`Tài khoản: ${userDisplayName} (Đã mở khóa toàn TP. Quy Nhơn).`);
+    });
+  }
+  btnGuestUnlock.addEventListener('click', openAuthModal);
+  document.getElementById('btnCloseAuthModal').addEventListener('click', closeAuthModal);
+
+  authTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      authTabs.forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+      const isReg = tab.dataset.authTab === 'register';
+      authNameGroup.classList.toggle('hidden', !isReg);
+      btnAuthSubmit.textContent = isReg ? 'Đăng ký & Mở khóa Toàn TP' : 'Đăng nhập & Mở khóa Toàn TP';
+    });
+  });
+
+  authForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const acc = document.getElementById('authAccount').value.trim();
+    const full = document.getElementById('authFullName').value.trim();
+    applyLoggedInState(full || acc.split('@')[0] || 'Thành viên');
+  });
+
+  document.getElementById('btnQuickDemoLogin').addEventListener('click', () => {
+    applyLoggedInState('Minh Tuấn (Quy Nhơn)');
   });
 
   // ==================== ALERTS FEED & STATS (MỤC 2) ====================
@@ -338,9 +699,8 @@
   }
 
   function getDepthBadgeClass(depthCm) {
-    if (depthCm > 80) return 'depth-crit';
-    if (depthCm > 40) return 'depth-high';
-    if (depthCm > 20) return 'depth-med';
+    if (depthCm > 50) return 'depth-high';
+    if (depthCm >= 25) return 'depth-med';
     return 'depth-low';
   }
 
@@ -382,6 +742,10 @@
 
       card.addEventListener('click', () => {
         ensureMapReady();
+        if (inc.type !== 'flood' && !chkRoadLayer.checked) {
+          chkRoadLayer.checked = true;
+          syncLayerControls();
+        }
         MapCtrl.focusIncident(inc);
         if (window.innerWidth <= 900) {
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -409,10 +773,9 @@
 
   function updateDepthReadout() {
     const val = Number(repDepthRange.value);
-    let desc = 'Ngập nhẹ';
-    if (val > 80) desc = 'Cực kỳ nguy hiểm — Cấm mọi xe thường';
-    else if (val > 40) desc = 'Nguy hiểm xe máy & ô tô';
-    else if (val > 20) desc = 'Nguy cơ chết máy xe gầm thấp';
+    let desc = 'Ngập nhẹ (10–25cm)';
+    if (val > 50) desc = 'Ngập sâu nguy hiểm (>50cm)';
+    else if (val >= 25) desc = 'Ngập vừa (25–50cm)';
     repDepthReadout.textContent = `${val} cm — ${desc}`;
   }
 
@@ -424,7 +787,6 @@
     repSeverityGroup.classList.toggle('hidden', isFlood);
   });
 
-  // Quick coordinate presets (Quy Nhơn)
   document.querySelectorAll('.quick-coord-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       repLat.value = btn.dataset.lat;
@@ -435,7 +797,6 @@
     });
   });
 
-  // Pick coordinate directly on Leaflet map for incident report
   document.getElementById('btnPickOnMap').addEventListener('click', () => {
     ensureMapReady();
     mapPickBannerText.textContent = '📍 Nhấp vào một vị trí bất kỳ trên bản đồ để lấy tọa độ báo cáo sự cố';
@@ -463,7 +824,6 @@
     btnPickDestMap.classList.remove('picking');
   });
 
-  // Photo Upload & Sample Photo
   uploadZone.addEventListener('click', () => repPhotoInput.click());
   repPhotoInput.addEventListener('change', (e) => {
     const file = e.target.files[0];
@@ -488,7 +848,6 @@
     uploadPreviewWrap.classList.remove('hidden');
   });
 
-  // Submit Report -> AI Verification Simulation -> Live Map & Route Update
   reportForm.addEventListener('submit', (e) => {
     e.preventDefault();
 
@@ -512,13 +871,11 @@
       const isFlood = type === 'flood';
       const depthCm = isFlood ? Number(repDepthRange.value) : null;
       const severity = isFlood
-        ? depthCm > 80
-          ? 'critical'
-          : depthCm > 40
-            ? 'high'
-            : depthCm > 20
-              ? 'medium'
-              : 'low'
+        ? depthCm > 50
+          ? 'high'
+          : depthCm >= 25
+            ? 'medium'
+            : 'low'
         : repSeveritySelect.value;
 
       const titlePrefix = isFlood
@@ -541,6 +898,7 @@
         edgeId: attachedEdgeId,
         depthCm,
         severity,
+        cause: isFlood ? Data.URBAN_DRAINAGE_CAUSE : undefined,
         source: 'Người dân báo cáo (Crowdsourcing)',
         verified: true,
         confidence: 96,
@@ -548,8 +906,8 @@
         note: note || 'Cảnh báo vừa được người dân gửi kèm ảnh hiện trường và xác thực bởi AI.',
         photo: uploadedPhotoDataUrl || Data.SAMPLE_PHOTOS[type],
         polyCoords: [
-          [lat - 0.0018, lng - 0.0018],
-          [lat + 0.0018, lng + 0.0018]
+          [lat - 0.0014, lng - 0.0014],
+          [lat + 0.0014, lng + 0.0014]
         ]
       };
 
@@ -561,18 +919,16 @@
       } else if (!isFlood && !chkRoadLayer.checked) {
         chkRoadLayer.checked = true;
       }
-      syncLayerControls();
 
       updateStats();
       renderAlertsList();
-      MapCtrl.renderIncidents(incidents);
-      handleComputeRoute();
+      handleComputeRoute(false);
 
       aiVerifyBox.classList.add('hidden');
       btnSubmitReport.disabled = false;
       reportForm.reset();
-      repLat.value = '13.7675';
-      repLng.value = '109.2268';
+      repLat.value = '13.7678';
+      repLng.value = '109.2223';
       updateDepthReadout();
       uploadedPhotoDataUrl = null;
       uploadPlaceholder.classList.remove('hidden');
@@ -580,7 +936,7 @@
 
       MapCtrl.focusIncident(newIncident);
       showToast('✓ AI đã xác thực báo cáo & cập nhật bản đồ + lộ trình an toàn!');
-    }, 1000);
+    }, 950);
   });
 
   // ==================== TOAST HELPER ====================
@@ -594,10 +950,9 @@
       el.style.opacity = '0';
       el.style.transition = 'opacity 0.3s ease';
       setTimeout(() => el.remove(), 300);
-    }, 3600);
+    }, 3800);
   }
 
-  // Subtle live sensor counter ticker
   setInterval(() => {
     const el = document.getElementById('headerActiveSensors');
     if (!el) return;
@@ -606,8 +961,9 @@
     el.textContent = (base + jitter).toLocaleString('en-US');
   }, 4500);
 
-  // ==================== INITIALIZATION (DEFAULT: MỤC 1 MAP + ROUTING) ====================
+  // ==================== INITIALIZATION ====================
   populatePlaceOptions();
+  renderFamilyList();
   updateStats();
   renderAlertsList();
   updateDepthReadout();
