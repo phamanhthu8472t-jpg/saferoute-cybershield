@@ -71,6 +71,7 @@
 
   // Product Feature Elements: Auth, Family, Voice, Legend Toggle
   const btnAuthModal = document.getElementById('btnAuthModal');
+  const btnMobAuth = document.getElementById('btnMobAuth');
   const btnSideAuth = document.getElementById('btnSideAuth');
   const sideAuthState = document.getElementById('sideAuthState');
   const btnGuestUnlock = document.getElementById('btnGuestUnlock');
@@ -88,6 +89,8 @@
   const familyList = document.getElementById('familyList');
 
   const btnToggleVoice = document.getElementById('btnToggleVoice');
+  const btnMobVoice = document.getElementById('btnMobVoice');
+  const btnMobMic = document.getElementById('btnMobMic');
   const btnSideVoice = document.getElementById('btnSideVoice');
   const sideVoiceState = document.getElementById('sideVoiceState');
   const btnStartVoiceNav = document.getElementById('btnStartVoiceNav');
@@ -518,11 +521,12 @@
   function toggleVoiceMode() {
     voiceEnabled = !voiceEnabled;
     btnToggleVoice.classList.toggle('active', voiceEnabled);
+    if (btnMobVoice) btnMobVoice.classList.toggle('active', voiceEnabled);
     if (btnSideVoice) btnSideVoice.classList.toggle('active', voiceEnabled);
     if (sideVoiceState) sideVoiceState.textContent = voiceEnabled ? 'Bật' : 'Tắt';
     btnToggleVoice.innerHTML = voiceEnabled
-      ? '<span>🔊 Giọng nói &amp; Chạy nền: BẬT</span>'
-      : '<span>🔊 Giọng nói &amp; Chạy nền</span>';
+      ? '<span>🔊 Giọng nói: BẬT</span>'
+      : '<span>🔊 Giọng nói</span>';
 
     if (voiceEnabled) {
       speakVietnamese('Đã bật chỉ đường giọng nói tiếng Việt và cảnh báo chạy nền tiết kiệm pin.');
@@ -533,6 +537,7 @@
   }
 
   btnToggleVoice.addEventListener('click', toggleVoiceMode);
+  if (btnMobVoice) btnMobVoice.addEventListener('click', toggleVoiceMode);
   if (btnSideVoice) {
     btnSideVoice.addEventListener('click', () => {
       toggleVoiceMode();
@@ -543,9 +548,10 @@
     if (!voiceEnabled) {
       voiceEnabled = true;
       btnToggleVoice.classList.add('active');
+      if (btnMobVoice) btnMobVoice.classList.add('active');
       if (btnSideVoice) btnSideVoice.classList.add('active');
       if (sideVoiceState) sideVoiceState.textContent = 'Bật';
-      btnToggleVoice.innerHTML = '<span>🔊 Giọng nói &amp; Chạy nền: BẬT</span>';
+      btnToggleVoice.innerHTML = '<span>🔊 Giọng nói: BẬT</span>';
     }
     speakCurrentRoute();
   });
@@ -590,18 +596,19 @@
   });
 
   // Voice Recognition Mic (Web SpeechRecognition API with graceful fallback)
-  btnAiMic.addEventListener('click', () => {
+  function triggerMicCommand(micBtn) {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
       const sample = 'Tìm đường cho xe máy từ Chợ Lớn đến Nguyễn Tất Thành tránh ngập';
       aiCommandInput.value = sample;
-      showToast('Trình duyệt chưa hỗ trợ thu âm trực tiếp — đã điền câu lệnh mẫu để bạn nhấn Chạy.');
+      executeAiCommand(sample);
+      showToast('🎤 Đã điền & chạy lệnh mẫu (trình duyệt này không hỗ trợ thu âm trực tiếp).');
       return;
     }
     const rec = new SpeechRec();
     rec.lang = 'vi-VN';
     rec.interimResults = false;
-    btnAiMic.classList.add('listening');
+    if (micBtn) micBtn.classList.add('listening');
     showToast('🎤 Đang nghe lệnh tiếng Việt...');
     rec.onresult = (ev) => {
       const transcript = ev.results[0][0].transcript;
@@ -609,9 +616,14 @@
       executeAiCommand(transcript);
     };
     rec.onerror = () => showToast('Không nhận được âm thanh, vui lòng thử gõ lệnh.');
-    rec.onend = () => btnAiMic.classList.remove('listening');
+    rec.onend = () => {
+      if (micBtn) micBtn.classList.remove('listening');
+    };
     rec.start();
-  });
+  }
+
+  btnAiMic.addEventListener('click', () => triggerMicCommand(btnAiMic));
+  if (btnMobMic) btnMobMic.addEventListener('click', () => triggerMicCommand(btnMobMic));
 
   // ==================== FAMILY TRACKING FEATURE ====================
   function renderFamilyList() {
@@ -671,6 +683,10 @@
     guestBanner.classList.add('hidden');
     btnAuthModal.classList.add('logged-in');
     btnAuthModal.innerHTML = `<span>👤 ${userDisplayName} (Toàn TP)</span>`;
+    if (btnMobAuth) {
+      btnMobAuth.classList.add('logged-in');
+      btnMobAuth.textContent = '👤 Toàn TP';
+    }
     if (btnSideAuth) btnSideAuth.classList.add('logged-in');
     if (sideAuthState) sideAuthState.textContent = 'Toàn TP';
     if (mapInitialized) {
@@ -687,6 +703,12 @@
       openAuthModal();
     }
   });
+  if (btnMobAuth) {
+    btnMobAuth.addEventListener('click', () => {
+      if (!isLoggedIn) openAuthModal();
+      else showToast(`Tài khoản: ${userDisplayName} (Đã mở khóa toàn TP. Quy Nhơn).`);
+    });
+  }
   if (btnSideAuth) {
     btnSideAuth.addEventListener('click', () => {
       closeMobileDrawer();

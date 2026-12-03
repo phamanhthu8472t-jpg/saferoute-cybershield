@@ -113,7 +113,7 @@ window.SafeRouteData = (function () {
     'hai_cang': { name: 'Khu vực Hải Cảng (Trần Phú Đông)', lat: 13.7732, lng: 109.2368, hub: true },
     'nguyen_thai_hoc': { name: 'Đường Nguyễn Thái Học - Ngã 5', lat: 13.7748, lng: 109.2222, hub: false },
     'san_van_dong': { name: 'Sân vận động Quy Nhơn (Lê Hồng Phong)', lat: 13.7744, lng: 109.2286, hub: true },
-    'cho_dam': { name: 'Chợ Đầm - Đường Đống Đa', lat: 13.7824, lng: 109.2250, hub: true },
+    'cho_dam': { name: 'Chợ Đầm - Đường Đống Đa', lat: 13.7818, lng: 109.2242, hub: true },
     'thap_doi': { name: 'Khu vực Tháp Đôi - Trần Hưng Đạo', lat: 13.7862, lng: 109.2111, hub: true },
     'hung_vuong': { name: 'Đường Hùng Vương (Nhơn Bình)', lat: 13.7885, lng: 109.1945, hub: true },
     'phu_tai': { name: 'Ngã ba Phú Tài (QL1D - Hùng Vương)', lat: 13.7936, lng: 109.1482, hub: true }
@@ -125,9 +125,9 @@ window.SafeRouteData = (function () {
     { id: 'e_pt_vc', from: 'phu_tai', to: 'vung_chua', street: 'Quốc lộ 1D (Vành đai Tây Quy Nhơn)', distKm: 7.8, coords: [[13.7936, 109.1482], [13.7685, 109.1790], [13.7490, 109.2032]] },
     { id: 'e_hv_td', from: 'hung_vuong', to: 'thap_doi', street: 'Đường Hùng Vương - Trần Hưng Đạo', distKm: 1.9, coords: [[13.7885, 109.1945], [13.7875, 109.2035], [13.7862, 109.2111]] },
     { id: 'e_hv_cl', from: 'hung_vuong', to: 'cho_lon', street: 'Đường Hoàng Văn Thụ - Tây Sơn', distKm: 4.0, coords: [[13.7885, 109.1945], [13.7715, 109.2020], [13.7555, 109.2088]] },
-    { id: 'e_td_cd', from: 'thap_doi', to: 'cho_dam', street: 'Đường Trần Hưng Đạo - Đống Đa', distKm: 1.6, coords: [[13.7862, 109.2111], [13.7845, 109.2180], [13.7824, 109.2250]] },
+    { id: 'e_td_cd', from: 'thap_doi', to: 'cho_dam', street: 'Đường Trần Hưng Đạo - Đống Đa', distKm: 1.6, coords: [[13.7862, 109.2111], [13.7842, 109.2178], [13.7818, 109.2242]] },
     { id: 'e_td_nth', from: 'thap_doi', to: 'nguyen_thai_hoc', street: 'Đường Trần Hưng Đạo - Nguyễn Thái Học', distKm: 1.8, coords: [[13.7862, 109.2111], [13.7802, 109.2165], [13.7748, 109.2222]] },
-    { id: 'e_cd_svd', from: 'cho_dam', to: 'san_van_dong', street: 'Đường Đống Đa (Chợ Đầm - SVĐ)', distKm: 1.0, coords: [[13.7824, 109.2250], [13.7782, 109.2270], [13.7744, 109.2286]] },
+    { id: 'e_cd_svd', from: 'cho_dam', to: 'san_van_dong', street: 'Đường Đống Đa (Chợ Đầm - SVĐ)', distKm: 1.0, coords: [[13.7818, 109.2242], [13.7780, 109.2262], [13.7744, 109.2286]] },
     { id: 'e_svd_hc', from: 'san_van_dong', to: 'hai_cang', street: 'Đường Lê Hồng Phong - Hải Cảng (nội đô)', distKm: 1.0, coords: [[13.7744, 109.2286], [13.7738, 109.2328], [13.7732, 109.2368]] },
     { id: 'e_vc_gr', from: 'vung_chua', to: 'ghenh_rang', street: 'Đường Chế Lan Viên - Ghềnh Ráng', distKm: 1.1, coords: [[13.7490, 109.2032], [13.7465, 109.2072], [13.7445, 109.2110]] },
     { id: 'e_vc_cl', from: 'vung_chua', to: 'cho_lon', street: 'Đường Tây Sơn (KĐT Vũng Chua)', distKm: 1.0, coords: [[13.7490, 109.2032], [13.7524, 109.2060], [13.7555, 109.2088]] },
@@ -155,9 +155,9 @@ window.SafeRouteData = (function () {
       layer: 'flood',
       type: 'flood',
       title: 'Rốn ngập Chợ Đầm - Đường Đống Đa',
-      locationName: 'Khu vực Chợ Đầm - Đống Đa (nội đô phía tây bờ kè)',
-      lat: 13.7815,
-      lng: 109.2248,
+      locationName: 'Khu vực Chợ Đầm - Hoa Lư - Đống Đa (nội đô)',
+      lat: 13.7808,
+      lng: 109.2230,
       edgeId: 'e_cd_svd',
       depthCm: 76,
       severity: 'critical',
@@ -166,7 +166,7 @@ window.SafeRouteData = (function () {
       verified: true,
       confidence: 98,
       timeLabel: '2 phút trước',
-      note: 'Vùng trũng nội đô thoát nước chậm khi mưa >120mm/h. Bờ kè Đống Đa vẫn an toàn ngăn đầm Thị Nại.',
+      note: 'Vùng trũng nội đô quanh Chợ Đầm – Hoa Lư thoát nước chậm khi mưa lớn. Hoàn toàn trên đất liền phía tây đầm Thị Nại.',
       photo: SAMPLE_PHOTOS.flood,
       contours: [
         {
@@ -174,7 +174,7 @@ window.SafeRouteData = (function () {
           depthLabel: '10–25cm (Vùng rìa ô phố)',
           color: '#facc15',
           coords: [
-            [13.7782, 109.2215], [13.7848, 109.2218], [13.7852, 109.2278], [13.7780, 109.2276]
+            [13.7782, 109.2198], [13.7834, 109.2198], [13.7834, 109.2252], [13.7782, 109.2252]
           ]
         },
         {
@@ -182,7 +182,7 @@ window.SafeRouteData = (function () {
           depthLabel: '25–50cm (Ngập vừa)',
           color: '#f97316',
           coords: [
-            [13.7795, 109.2228], [13.7838, 109.2230], [13.7840, 109.2268], [13.7794, 109.2266]
+            [13.7793, 109.2210], [13.7824, 109.2210], [13.7824, 109.2242], [13.7793, 109.2242]
           ]
         },
         {
@@ -190,7 +190,7 @@ window.SafeRouteData = (function () {
           depthLabel: 'Tâm rốn ngập 76cm (>50cm)',
           color: '#ef4444',
           coords: [
-            [13.7806, 109.2238], [13.7828, 109.2239], [13.7829, 109.2259], [13.7805, 109.2258]
+            [13.7801, 109.2220], [13.7816, 109.2220], [13.7816, 109.2236], [13.7801, 109.2236]
           ]
         }
       ]

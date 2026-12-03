@@ -27,19 +27,27 @@
       </button>
       <div class="mobile-brand" id="mobileBrandBtn">
         <img src="assets/logo.png" alt="Logo SafeRoute CyberShield" class="brand-logo-img sm" />
-        <span class="brand-name">SAFEROUTE <span class="accent-teal">CYBERSHIELD</span></span>
+        <span class="brand-name">SAFEROUTE</span>
       </div>
+      <button type="button" class="btn-mob-auth" id="btnMobAuth">🔐 Đăng nhập</button>
     </header>
 
-    <!-- MOBILE QUICK ORIGIN / DESTINATION BAR (VISIBLE <= 900px ON MAP MODE) -->
+    <!-- MOBILE 2-ROW ROUTE BAR + MIC / NGHE / TÌM / BẢNG (VISIBLE <= 900px) -->
     <div class="mobile-route-bar" id="mobileRouteBar">
-      <div class="mob-inputs-pair">
-        <input type="text" id="mobInputOrigin" list="quyNhonPlaces" class="mob-route-input" placeholder="Điểm đi..." autocomplete="off" />
-        <span class="mob-arrow">→</span>
-        <input type="text" id="mobInputDestination" list="quyNhonPlaces" class="mob-route-input" placeholder="Điểm đến..." autocomplete="off" />
+      <div class="mob-field-row">
+        <span class="mob-field-lbl origin">Điểm đi</span>
+        <input type="text" id="mobInputOrigin" list="quyNhonPlaces" class="mob-route-input" placeholder="Nhập điểm xuất phát..." autocomplete="off" />
       </div>
-      <button type="button" class="btn-mob-go" id="btnMobFindRoute">Tìm</button>
-      <button type="button" class="btn-mob-sheet" id="btnMobTogglePanel" title="Ẩn/Hiện bảng điều khiển">Bảng</button>
+      <div class="mob-field-row">
+        <span class="mob-field-lbl dest">Điểm đến</span>
+        <input type="text" id="mobInputDestination" list="quyNhonPlaces" class="mob-route-input" placeholder="Nhập điểm đến..." autocomplete="off" />
+      </div>
+      <div class="mob-actions-row">
+        <button type="button" class="btn-mob-go" id="btnMobFindRoute">Tìm</button>
+        <button type="button" class="btn-mob-sheet" id="btnMobTogglePanel" title="Ẩn/Hiện bảng điều khiển">Bảng</button>
+        <button type="button" class="btn-mob-voice-tool" id="btnMobMic" title="Nhập lệnh bằng giọng nói">🎤 Mic</button>
+        <button type="button" class="btn-mob-voice-tool" id="btnMobVoice" title="Bật/tắt chỉ đường giọng nói">🔊 Nghe</button>
+      </div>
     </div>
 
     <!-- Backdrop for Mobile Sidebar Drawer -->
@@ -305,21 +313,20 @@
           <!-- Top Floating Layer Controls & Product Action Pills -->
           <div class="map-top-controls">
             <div class="layer-toggle-group">
-              <span class="layer-group-label">Lớp:</span>
               <label class="layer-toggle-pill active" id="toggleFloodLabel">
                 <input type="checkbox" id="chkFloodLayer" checked />
                 <span class="toggle-dot flood"></span>
-                <span>Bản đồ Ngập lụt</span>
+                <span>Ngập lụt</span>
               </label>
               <label class="layer-toggle-pill active" id="toggleRoadLabel">
                 <input type="checkbox" id="chkRoadLayer" checked />
                 <span class="toggle-dot road"></span>
-                <span>Chất lượng Mặt đường</span>
+                <span>Mặt đường</span>
               </label>
               <label class="layer-toggle-pill" id="toggleSensorLabel">
                 <input type="checkbox" id="chkSensorLayer" />
                 <span class="toggle-dot sensor"></span>
-                <span>Cảm biến xe</span>
+                <span>Cảm biến</span>
               </label>
               <button type="button" class="btn-map-tool compact" id="btnResetMapView" title="Về toàn cảnh TP. Quy Nhơn">
                 <span>⟳ Toàn cảnh</span>
@@ -331,10 +338,10 @@
                 <span>👨‍👩‍👧 Gia đình</span>
               </button>
               <button type="button" class="btn-map-tool" id="btnToggleVoice" title="Bật/tắt chỉ đường giọng nói tiếng Việt & chạy nền">
-                <span>🔊 Giọng nói &amp; Chạy nền</span>
+                <span>🔊 Giọng nói</span>
               </button>
               <button type="button" class="btn-auth-pill" id="btnAuthModal">
-                <span>🔐 Đăng nhập / Đăng ký</span>
+                <span>🔐 Đăng nhập</span>
               </button>
             </div>
           </div>
