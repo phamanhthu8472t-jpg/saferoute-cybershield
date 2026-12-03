@@ -100,33 +100,6 @@ window.SafeRouteData = (function () {
     pothole: makeSvgPhoto('CẢM BIẾN GIA TỐC + ẢNH', 'SỤT LÚN NGÔ MÂY · ĐÃ XÁC THỰC', '#0f172a', '#334155', '#fbbf24', 'pothole')
   };
 
-  // High Seawall & Lagoon Embankment Lines (Protective barriers preventing sea/lagoon overflow)
-  const SEAWALL_SEGMENTS = [
-    {
-      id: 'seawall_xuan_dieu',
-      name: 'Tuyến kè cao biển Xuân Diệu',
-      desc: 'Đê kè bê tông cốt thép cao +3.8m ngăn triều cường & sóng biển Vịnh Quy Nhơn tràn vào phố.',
-      coords: [
-        [13.7538, 109.2186],
-        [13.7595, 109.2225],
-        [13.7642, 109.2286],
-        [13.7686, 109.2368],
-        [13.7706, 109.2478]
-      ]
-    },
-    {
-      id: 'seawall_dong_da',
-      name: 'Tuyến kè cao Đầm Thị Nại (Đường Đống Đa)',
-      desc: 'Tuyến kè ven Đầm Thị Nại ngăn nước triều đầm tràn trực tiếp vào khu dân cư Đống Đa - Chợ Đầm.',
-      coords: [
-        [13.7746, 109.2386],
-        [13.7782, 109.2304],
-        [13.7838, 109.2288],
-        [13.7888, 109.2278]
-      ]
-    }
-  ];
-
   // Verified Inland Road Network Nodes — TP. Quy Nhơn
   const ROAD_NODES = {
     'cho_lon': { name: 'Chợ Lớn - Bến xe Quy Nhơn (Tây Sơn)', lat: 13.7555, lng: 109.2088, hub: true },
@@ -137,7 +110,7 @@ window.SafeRouteData = (function () {
     'nguyen_tat_thanh': { name: 'Đường Nguyễn Tất Thành (Quảng trường)', lat: 13.7678, lng: 109.2223, hub: true },
     'benh_vien_bd': { name: 'Bệnh viện Đa khoa tỉnh Bình Định', lat: 13.7675, lng: 109.2259, hub: true },
     'tran_phu': { name: 'Đường Trần Phú - Tăng Bạt Hổ', lat: 13.7705, lng: 109.2288, hub: false },
-    'hai_cang': { name: 'Khu vực Hải Cảng (Xuân Diệu Đông)', lat: 13.7736, lng: 109.2382, hub: true },
+    'hai_cang': { name: 'Khu vực Hải Cảng (Trần Phú Đông)', lat: 13.7732, lng: 109.2368, hub: true },
     'nguyen_thai_hoc': { name: 'Đường Nguyễn Thái Học - Ngã 5', lat: 13.7748, lng: 109.2222, hub: false },
     'san_van_dong': { name: 'Sân vận động Quy Nhơn (Lê Hồng Phong)', lat: 13.7744, lng: 109.2286, hub: true },
     'cho_dam': { name: 'Chợ Đầm - Đường Đống Đa', lat: 13.7824, lng: 109.2250, hub: true },
@@ -155,7 +128,7 @@ window.SafeRouteData = (function () {
     { id: 'e_td_cd', from: 'thap_doi', to: 'cho_dam', street: 'Đường Trần Hưng Đạo - Đống Đa', distKm: 1.6, coords: [[13.7862, 109.2111], [13.7845, 109.2180], [13.7824, 109.2250]] },
     { id: 'e_td_nth', from: 'thap_doi', to: 'nguyen_thai_hoc', street: 'Đường Trần Hưng Đạo - Nguyễn Thái Học', distKm: 1.8, coords: [[13.7862, 109.2111], [13.7802, 109.2165], [13.7748, 109.2222]] },
     { id: 'e_cd_svd', from: 'cho_dam', to: 'san_van_dong', street: 'Đường Đống Đa (Chợ Đầm - SVĐ)', distKm: 1.0, coords: [[13.7824, 109.2250], [13.7782, 109.2270], [13.7744, 109.2286]] },
-    { id: 'e_cd_hc', from: 'cho_dam', to: 'hai_cang', street: 'Đường Đống Đa (Ven kè nội đô)', distKm: 1.8, coords: [[13.7824, 109.2250], [13.7778, 109.2300], [13.7736, 109.2382]] },
+    { id: 'e_svd_hc', from: 'san_van_dong', to: 'hai_cang', street: 'Đường Lê Hồng Phong - Hải Cảng (nội đô)', distKm: 1.0, coords: [[13.7744, 109.2286], [13.7738, 109.2328], [13.7732, 109.2368]] },
     { id: 'e_vc_gr', from: 'vung_chua', to: 'ghenh_rang', street: 'Đường Chế Lan Viên - Ghềnh Ráng', distKm: 1.1, coords: [[13.7490, 109.2032], [13.7465, 109.2072], [13.7445, 109.2110]] },
     { id: 'e_vc_cl', from: 'vung_chua', to: 'cho_lon', street: 'Đường Tây Sơn (KĐT Vũng Chua)', distKm: 1.0, coords: [[13.7490, 109.2032], [13.7524, 109.2060], [13.7555, 109.2088]] },
     { id: 'e_gr_dh', from: 'ghenh_rang', to: 'dh_quy_nhon', street: 'Đường Hàn Mặc Tử - An Dương Vương', distKm: 1.8, coords: [[13.7445, 109.2110], [13.7515, 109.2148], [13.7588, 109.2181]] },
@@ -170,7 +143,7 @@ window.SafeRouteData = (function () {
     { id: 'e_nth_svd', from: 'nguyen_thai_hoc', to: 'san_van_dong', street: 'Đường Lê Hồng Phong (Ngã 5 - SVĐ)', distKm: 0.7, coords: [[13.7748, 109.2222], [13.7746, 109.2254], [13.7744, 109.2286]] },
     { id: 'e_bv_svd', from: 'benh_vien_bd', to: 'san_van_dong', street: 'Đường Tăng Bạt Hổ - SVĐ Quy Nhơn', distKm: 0.8, coords: [[13.7675, 109.2259], [13.7710, 109.2272], [13.7744, 109.2286]] },
     { id: 'e_tp_svd', from: 'tran_phu', to: 'san_van_dong', street: 'Đường Tăng Bạt Hổ', distKm: 0.5, coords: [[13.7705, 109.2288], [13.7725, 109.2287], [13.7744, 109.2286]] },
-    { id: 'e_tp_hc', from: 'tran_phu', to: 'hai_cang', street: 'Đường Trần Phú - Hải Cảng', distKm: 1.1, coords: [[13.7705, 109.2288], [13.7720, 109.2335], [13.7736, 109.2382]] }
+    { id: 'e_tp_hc', from: 'tran_phu', to: 'hai_cang', street: 'Đường Trần Phú - Hải Cảng', distKm: 1.0, coords: [[13.7705, 109.2288], [13.7718, 109.2328], [13.7732, 109.2368]] }
   ];
 
   // Flood & Road Quality Incidents (100% Inland Roads with Terrain Contour Polygons)
@@ -353,10 +326,10 @@ window.SafeRouteData = (function () {
       id: 'inc_flood_5',
       layer: 'flood',
       type: 'flood',
-      title: 'Ngập nội đô Khu dân cư Hải Cảng (trong bờ kè)',
-      locationName: 'Đường Trần Phú Đông - Hải Cảng (phía trong kè Xuân Diệu)',
-      lat: 13.7726,
-      lng: 109.2355,
+      title: 'Ngập nội đô Khu dân cư Hải Cảng (Trần Phú Đông)',
+      locationName: 'Đường Trần Phú Đông - Hải Cảng (đất liền nội đô)',
+      lat: 13.7724,
+      lng: 109.2338,
       edgeId: 'e_tp_hc',
       depthCm: 24,
       severity: 'medium',
@@ -365,7 +338,7 @@ window.SafeRouteData = (function () {
       verified: true,
       confidence: 93,
       timeLabel: '11 phút trước',
-      note: 'Cửa xả bị triều cao dâng nhẹ khiến nước mưa trong khu dân cư thoát chậm (~24cm), tuyến kè Xuân Diệu vẫn an toàn.',
+      note: 'Cửa xả bị triều cao dâng nhẹ khiến nước mưa trong khu dân cư thoát chậm (~24cm), khu vực ven biển vẫn an toàn.',
       photo: SAMPLE_PHOTOS.flood,
       contours: [
         {
@@ -373,7 +346,7 @@ window.SafeRouteData = (function () {
           depthLabel: '10–24cm (Vùng rìa)',
           color: '#facc15',
           coords: [
-            [13.7712, 109.2330], [13.7739, 109.2330], [13.7739, 109.2378], [13.7712, 109.2378]
+            [13.7712, 109.2316], [13.7736, 109.2316], [13.7736, 109.2358], [13.7712, 109.2358]
           ]
         }
       ]
@@ -835,7 +808,6 @@ window.SafeRouteData = (function () {
     URBAN_DRAINAGE_CAUSE,
     VEHICLE_PROFILES,
     SAMPLE_PHOTOS,
-    SEAWALL_SEGMENTS,
     ROAD_NODES,
     ROAD_EDGES,
     INITIAL_INCIDENTS,

@@ -27,12 +27,7 @@
       </button>
       <div class="mobile-brand" id="mobileBrandBtn">
         <img src="assets/logo.png" alt="Logo SafeRoute CyberShield" class="brand-logo-img sm" />
-        <span class="brand-name">SAFEROUTE</span>
-      </div>
-      <div class="mobile-top-actions">
-        <button type="button" class="btn-mob-pill" id="btnMobFamily" title="Theo dõi Gia đình">👨‍👩‍👧</button>
-        <button type="button" class="btn-mob-pill" id="btnMobVoice" title="Giọng nói & Chạy nền">🔊</button>
-        <button type="button" class="btn-mob-auth" id="btnMobAuth">Đăng nhập</button>
+        <span class="brand-name">SAFEROUTE <span class="accent-teal">CYBERSHIELD</span></span>
       </div>
     </header>
 
@@ -104,6 +99,23 @@
             <small>Cảm biến sống, AI &amp; B2B</small>
           </span>
         </button>
+
+        <!-- Quick Product Features inside Sidebar Menu (especially for mobile ☰) -->
+        <div class="sidebar-quick-tools">
+          <div class="nav-section-label">TIỆN ÍCH &amp; TÀI KHOẢN</div>
+          <button type="button" class="side-tool-btn" id="btnSideFamily">
+            <span>👨‍👩‍👧 Hộ gia đình</span>
+            <span class="side-tool-state" id="sideFamilyState">Tắt</span>
+          </button>
+          <button type="button" class="side-tool-btn" id="btnSideVoice">
+            <span>🔊 Giọng nói &amp; Chạy nền</span>
+            <span class="side-tool-state" id="sideVoiceState">Tắt</span>
+          </button>
+          <button type="button" class="side-tool-btn auth" id="btnSideAuth">
+            <span>🔐 Đăng nhập / Đăng ký</span>
+            <span class="side-tool-state" id="sideAuthState">Khách</span>
+          </button>
+        </div>
       </nav>
 
       <!-- Sidebar Footer: Live Sensor Telemetry & Quick Report Action -->
@@ -462,11 +474,18 @@
             🤝 Hợp tác B2B: Vận tải · Bảo hiểm · Cứu hộ
           </button>
 
-          <!-- Bottom Right Floating Legends (Hydrology + Seawall + Road Quality) -->
-          <div class="map-legends-dock" id="mapLegendsDock">
+          <!-- Compact Legend Toggle Button ("i" Chú thích) at Bottom-Right -->
+          <button type="button" class="btn-legend-toggle" id="btnToggleLegend" title="Xem / Ẩn chú thích bản đồ" aria-label="Mở chú thích bản đồ">
+            <span class="legend-i-icon">i</span>
+            <span>Chú thích</span>
+          </button>
+
+          <!-- Bottom Right Floating Legends (Hidden by default; shown on route selection or "i" click) -->
+          <div class="map-legends-dock hidden" id="mapLegendsDock">
             <div class="legend-box" id="floodLegendBox">
-              <div class="legend-title">
-                <span>🌊 Ngập úng nội đô &amp; Tuyến kè bảo vệ</span>
+              <div class="legend-title legend-title-row">
+                <span>🌊 Ngập úng cục bộ nội đô</span>
+                <button type="button" class="btn-legend-close" id="btnCloseLegend" aria-label="Đóng chú thích">&times;</button>
               </div>
               <div class="flood-scale-bar three-tier">
                 <div class="scale-seg s1" title="10–25cm"></div>
@@ -478,12 +497,8 @@
                 <span>25–50cm<br/><small>Chết máy gầm thấp</small></span>
                 <span>&gt;50cm<br/><small>Tâm rốn ngập</small></span>
               </div>
-              <div class="seawall-legend-row">
-                <span class="seawall-swatch"></span>
-                <span><strong>Tuyến kè cao</strong> — Ngăn triều/biển tràn</span>
-              </div>
               <div class="hydro-note">
-                * Ngập úng cục bộ nội đô do mưa lớn quá tải thoát nước; bờ kè Xuân Diệu &amp; Đống Đa vẫn an toàn.
+                * Ngập úng cục bộ do mưa lớn quá tải hệ thống thoát nước; bờ kè biển vẫn an toàn, nước biển chưa tràn.
               </div>
             </div>
 

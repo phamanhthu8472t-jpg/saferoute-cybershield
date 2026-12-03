@@ -9,7 +9,6 @@ window.SafeRouteMap = (function () {
 
   let map = null;
   let baseRoadLayer = null;
-  let seawallLayer = null;
   let floodLayer = null;
   let roadQualityLayer = null;
   let sensorLayer = null;
@@ -56,7 +55,6 @@ window.SafeRouteMap = (function () {
     }).addTo(map);
 
     baseRoadLayer = L.layerGroup().addTo(map);
-    seawallLayer = L.layerGroup().addTo(map);
     floodLayer = L.layerGroup().addTo(map);
     roadQualityLayer = L.layerGroup().addTo(map);
     sensorLayer = L.layerGroup();
@@ -73,8 +71,6 @@ window.SafeRouteMap = (function () {
       }).addTo(baseRoadLayer);
     });
 
-    // High Seawall & Lagoon Embankment Protective Lines
-    renderSeawalls();
     renderSensors();
     renderFamilyMembers();
 
@@ -138,37 +134,6 @@ window.SafeRouteMap = (function () {
         ${photoHtml}
       </div>
     `;
-  }
-
-  function renderSeawalls() {
-    if (!seawallLayer) return;
-    seawallLayer.clearLayers();
-    Data.SEAWALL_SEGMENTS.forEach((wall) => {
-      // Halo glow
-      L.polyline(wall.coords, {
-        color: '#0ea5e9',
-        weight: 10,
-        opacity: 0.25,
-        lineCap: 'round'
-      }).addTo(seawallLayer);
-
-      // Protective cyan seawall border
-      L.polyline(wall.coords, {
-        color: '#22d3ee',
-        weight: 4.5,
-        opacity: 0.95,
-        lineCap: 'round'
-      })
-        .bindPopup(
-          `<div class="popup-card">
-            <h4>🛡️ ${wall.name}</h4>
-            <div class="popup-badge-row"><span class="verified-tag">Bờ kè an toàn · Không tràn</span></div>
-            <div class="popup-meta">${wall.desc}</div>
-          </div>`,
-          POPUP_OPTS
-        )
-        .addTo(seawallLayer);
-    });
   }
 
   // Build fallback concentric block polygons when user submits a new flood report
@@ -392,7 +357,7 @@ window.SafeRouteMap = (function () {
   function setLayerVisible(layerName, visible) {
     if (!map) return;
     const mapLayers = {
-      flood: [floodLayer, seawallLayer],
+      flood: [floodLayer],
       road: [roadQualityLayer],
       sensor: [sensorLayer],
       family: [familyLayer]

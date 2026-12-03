@@ -69,9 +69,10 @@
   const safeRouteMetrics = document.getElementById('safeRouteMetrics');
   const safeRouteReason = document.getElementById('safeRouteReason');
 
-  // Product Feature Elements: Auth, Family, Voice
+  // Product Feature Elements: Auth, Family, Voice, Legend Toggle
   const btnAuthModal = document.getElementById('btnAuthModal');
-  const btnMobAuth = document.getElementById('btnMobAuth');
+  const btnSideAuth = document.getElementById('btnSideAuth');
+  const sideAuthState = document.getElementById('sideAuthState');
   const btnGuestUnlock = document.getElementById('btnGuestUnlock');
   const guestBanner = document.getElementById('guestBanner');
   const authModal = document.getElementById('authModal');
@@ -81,13 +82,19 @@
   const authForm = document.getElementById('authForm');
 
   const btnToggleFamily = document.getElementById('btnToggleFamily');
-  const btnMobFamily = document.getElementById('btnMobFamily');
+  const btnSideFamily = document.getElementById('btnSideFamily');
+  const sideFamilyState = document.getElementById('sideFamilyState');
   const familyPanel = document.getElementById('familyPanel');
   const familyList = document.getElementById('familyList');
 
   const btnToggleVoice = document.getElementById('btnToggleVoice');
-  const btnMobVoice = document.getElementById('btnMobVoice');
+  const btnSideVoice = document.getElementById('btnSideVoice');
+  const sideVoiceState = document.getElementById('sideVoiceState');
   const btnStartVoiceNav = document.getElementById('btnStartVoiceNav');
+
+  const mapLegendsDock = document.getElementById('mapLegendsDock');
+  const btnToggleLegend = document.getElementById('btnToggleLegend');
+  const btnCloseLegend = document.getElementById('btnCloseLegend');
 
   // Alerts & Layer Elements
   const alertsList = document.getElementById('alertsList');
@@ -302,7 +309,7 @@
       return;
     }
     syncPlaceInputsText();
-    handleComputeRoute(true);
+    handleComputeRoute(true, true);
   }
 
   inputOrigin.addEventListener('change', () => resolveInputsAndCompute(false, false));
@@ -380,7 +387,7 @@
     }
   }
 
-  function handleComputeRoute(isUserAction) {
+  function handleComputeRoute(isUserAction, skipVoice) {
     if (isUserAction) {
       hasUserSelectedRoute = true;
     }
@@ -439,8 +446,12 @@
       );
     }
 
-    if (isUserAction && voiceEnabled) {
-      speakCurrentRoute();
+    if (isUserAction) {
+      // Auto-show legend when user selects/computes a route
+      setLegendVisible(true);
+      if (voiceEnabled && !skipVoice) {
+        speakCurrentRoute();
+      }
     }
   }
 
@@ -495,10 +506,20 @@
     speakVietnamese(msg);
   }
 
+  function setLegendVisible(visible) {
+    if (!mapLegendsDock || !btnToggleLegend) return;
+    mapLegendsDock.classList.toggle('hidden', !visible);
+    btnToggleLegend.classList.toggle('hidden', visible);
+  }
+
+  btnToggleLegend.addEventListener('click', () => setLegendVisible(true));
+  btnCloseLegend.addEventListener('click', () => setLegendVisible(false));
+
   function toggleVoiceMode() {
     voiceEnabled = !voiceEnabled;
     btnToggleVoice.classList.toggle('active', voiceEnabled);
-    if (btnMobVoice) btnMobVoice.classList.toggle('active', voiceEnabled);
+    if (btnSideVoice) btnSideVoice.classList.toggle('active', voiceEnabled);
+    if (sideVoiceState) sideVoiceState.textContent = voiceEnabled ? 'Bật' : 'Tắt';
     btnToggleVoice.innerHTML = voiceEnabled
       ? '<span>🔊 Giọng nói &amp; Chạy nền: BẬT</span>'
       : '<span>🔊 Giọng nói &amp; Chạy nền</span>';
@@ -512,12 +533,18 @@
   }
 
   btnToggleVoice.addEventListener('click', toggleVoiceMode);
-  if (btnMobVoice) btnMobVoice.addEventListener('click', toggleVoiceMode);
+  if (btnSideVoice) {
+    btnSideVoice.addEventListener('click', () => {
+      toggleVoiceMode();
+      closeMobileDrawer();
+    });
+  }
   btnStartVoiceNav.addEventListener('click', () => {
     if (!voiceEnabled) {
       voiceEnabled = true;
       btnToggleVoice.classList.add('active');
-      if (btnMobVoice) btnMobVoice.classList.add('active');
+      if (btnSideVoice) btnSideVoice.classList.add('active');
+      if (sideVoiceState) sideVoiceState.textContent = 'Bật';
       btnToggleVoice.innerHTML = '<span>🔊 Giọng nói &amp; Chạy nền: BẬT</span>';
     }
     speakCurrentRoute();
@@ -539,7 +566,7 @@
     if (parsed.destId) currentDestId = parsed.destId;
 
     syncPlaceInputsText();
-    handleComputeRoute(false);
+    handleComputeRoute(true, true);
 
     const vName = Data.VEHICLE_PROFILES[selectedVehicle].label;
     const oName = Data.ROAD_NODES[currentOriginId].name.split('(')[0].trim();
@@ -613,7 +640,8 @@
   function toggleFamilyMode(forceState) {
     familyVisible = typeof forceState === 'boolean' ? forceState : !familyVisible;
     btnToggleFamily.classList.toggle('active', familyVisible);
-    if (btnMobFamily) btnMobFamily.classList.toggle('active', familyVisible);
+    if (btnSideFamily) btnSideFamily.classList.toggle('active', familyVisible);
+    if (sideFamilyState) sideFamilyState.textContent = familyVisible ? 'Hiện' : 'Tắt';
     familyPanel.classList.toggle('hidden', !familyVisible);
     if (mapInitialized) {
       MapCtrl.setLayerVisible('family', familyVisible);
@@ -621,7 +649,12 @@
   }
 
   btnToggleFamily.addEventListener('click', () => toggleFamilyMode());
-  if (btnMobFamily) btnMobFamily.addEventListener('click', () => toggleFamilyMode());
+  if (btnSideFamily) {
+    btnSideFamily.addEventListener('click', () => {
+      switchSection('map-routing');
+      toggleFamilyMode();
+    });
+  }
   document.getElementById('btnCloseFamily').addEventListener('click', () => toggleFamilyMode(false));
 
   // ==================== AUTH MODAL & 4.5KM GUEST LIMIT ====================
@@ -638,10 +671,8 @@
     guestBanner.classList.add('hidden');
     btnAuthModal.classList.add('logged-in');
     btnAuthModal.innerHTML = `<span>👤 ${userDisplayName} (Toàn TP)</span>`;
-    if (btnMobAuth) {
-      btnMobAuth.classList.add('logged-in');
-      btnMobAuth.textContent = 'Toàn TP';
-    }
+    if (btnSideAuth) btnSideAuth.classList.add('logged-in');
+    if (sideAuthState) sideAuthState.textContent = 'Toàn TP';
     if (mapInitialized) {
       MapCtrl.setGuestLimitVisible(false);
     }
@@ -656,8 +687,9 @@
       openAuthModal();
     }
   });
-  if (btnMobAuth) {
-    btnMobAuth.addEventListener('click', () => {
+  if (btnSideAuth) {
+    btnSideAuth.addEventListener('click', () => {
+      closeMobileDrawer();
       if (!isLoggedIn) openAuthModal();
       else showToast(`Tài khoản: ${userDisplayName} (Đã mở khóa toàn TP. Quy Nhơn).`);
     });
